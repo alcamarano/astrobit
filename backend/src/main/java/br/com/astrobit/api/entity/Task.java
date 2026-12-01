@@ -2,7 +2,10 @@ package br.com.astrobit.api.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.UuidGenerator;
@@ -46,6 +49,12 @@ public class Task {
     // updatable = false: a data de criação nunca é alterada depois do INSERT
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
+
+    // Dono da tarefa: várias tarefas pertencem a um usuário (coluna user_id)
+    // LAZY: o usuário só é carregado do banco se for acessado
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     public UUID getId() {
         return id;
@@ -93,6 +102,14 @@ public class Task {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
     /**

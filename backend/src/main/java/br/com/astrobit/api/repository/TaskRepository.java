@@ -4,6 +4,7 @@ import br.com.astrobit.api.entity.Task;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -13,10 +14,14 @@ import java.util.UUID;
  */
 public interface TaskRepository extends JpaRepository<Task, UUID> {
 
-    // Todas as tarefas, da data mais próxima para a mais distante
-    List<Task> findAllByOrderByDueDateAsc();
+    // Todas as tarefas do usuário, da data mais próxima para a mais distante
+    List<Task> findByUserIdOrderByDueDateAsc(UUID userId);
 
-    // Tarefas filtradas pelo status de conclusão e data
+    // Tarefas do usuário filtradas pelo status de conclusão, ordenadas pela data
     // true = concluídas | false = pendentes
-    List<Task> findByCompletedOrderByDueDateAsc(boolean completed);
+    List<Task> findByUserIdAndCompletedOrderByDueDateAsc(UUID userId, boolean completed);
+
+    // Busca uma tarefa só se ela pertencer ao usuário
+    // Tarefa de outro usuário volta vazia, como se não existisse
+    Optional<Task> findByIdAndUserId(UUID id, UUID userId);
 }
