@@ -59,6 +59,67 @@ Cada usuário só acessa os **próprios** dados. O usuário é identificado pelo
 | `POST` | `/api/auth/register` | Cria uma conta | |
 | `POST` | `/api/auth/login` | Faz login e devolve o token JWT | |
 
+#### Cadastro
+
+`POST /api/auth/register`
+
+**Requisição**
+
+```json
+{
+  "name": "Ana Souza",
+  "email": "ana@email.com",
+  "password": "minhasenha123",
+  "birthDate": "2000-05-10"
+}
+```
+
+| Campo | Obrigatório | Regra |
+| --- | :---: | --- |
+| `name` | sim | até 100 caracteres |
+| `email` | sim | formato de e-mail, até 150 caracteres; salvo em minúsculas |
+| `password` | sim | entre 8 e 72 caracteres |
+| `birthDate` | sim | formato `AAAA-MM-DD`, no passado; idade mínima de 14 anos |
+
+**Resposta `201 Created`**: o usuário criado, sem a senha.
+
+```json
+{
+  "id": "019ff0a2-3c41-7b2e-9d10-5f6a7b8c9d0e",
+  "name": "Ana Souza",
+  "email": "ana@email.com",
+  "birthDate": "2000-05-10",
+  "createdAt": "2026-11-30T18:20:05Z"
+}
+```
+
+**Possíveis erros:** `400` (dados inválidos ou idade abaixo de 14 anos), `409` (e-mail já cadastrado).
+
+#### Login
+
+`POST /api/auth/login`
+
+**Requisição**
+
+```json
+{
+  "email": "ana@email.com",
+  "password": "minhasenha123"
+}
+```
+
+**Resposta `200 OK`**
+
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9..."
+}
+```
+
+O token vale por 24 horas.
+
+**Possíveis erros:** `400` (campo vazio), `401` (e-mail ou senha inválidos; a mesma mensagem para os dois casos).
+
 ### Usuário
 
 | Método | Rota | Descrição | |
@@ -76,7 +137,7 @@ Cada usuário só acessa os **próprios** dados. O usuário é identificado pelo
 | `PATCH` | `/api/tasks/{id}` | Marca ou desmarca como concluída | 🔒 |
 | `DELETE` | `/api/tasks/{id}` | Apaga uma tarefa | 🔒 |
 
-> Por enquanto, as tarefas não pertencem a um usuário. A autenticação (token JWT e o erro `401`) entra quando o cadastro e o login forem implementados.
+> Cada usuário só vê e altera as próprias tarefas. Uma tarefa de outro usuário responde `404`, como se não existisse. Sem token, todas as rotas respondem `401`.
 
 #### Listar tarefas
 
@@ -136,7 +197,7 @@ As tarefas vêm ordenadas pela data (`dueDate`), da mais próxima para a mais di
 
 **Resposta `200 OK`**: a tarefa atualizada.
 
-**Possíveis erros:** `400` (dados inválidos ou id em formato inválido), `404` (tarefa não encontrada).
+**Possíveis erros:** `400` (dados inválidos ou id em formato inválido), `404` (tarefa não encontrada ou de outro usuário).
 
 #### Concluir ou desmarcar tarefa
 
@@ -154,7 +215,7 @@ Ao concluir, `completedAt` recebe o momento da conclusão. Ao desmarcar (`false`
 
 **Resposta `200 OK`**: a tarefa atualizada.
 
-**Possíveis erros:** `400` (campo `completed` ausente ou id em formato inválido), `404` (tarefa não encontrada).
+**Possíveis erros:** `400` (campo `completed` ausente ou id em formato inválido), `404` (tarefa não encontrada ou de outro usuário).
 
 #### Apagar tarefa
 
@@ -162,7 +223,7 @@ Ao concluir, `completedAt` recebe o momento da conclusão. Ao desmarcar (`false`
 
 **Resposta `204 No Content`**: sem corpo.
 
-**Possíveis erros:** `400` (id em formato inválido), `404` (tarefa não encontrada).
+**Possíveis erros:** `400` (id em formato inválido), `404` (tarefa não encontrada ou de outro usuário).
 
 ### Hábitos
 
@@ -195,9 +256,9 @@ Ao concluir, `completedAt` recebe o momento da conclusão. Ao desmarcar (`false`
 
 | Código | Quando |
 | --- | --- |
-| `400 Bad Request` | Dado inválido (campo vazio, senha curta, dia não programado) |
-| `401 Unauthorized` | Sem token ou token inválido |
-| `403 Forbidden` | Tentando acessar dado de outro usuário |
+| `400 Bad Request` | Dado inválido (campo vazio, senha curta, idade abaixo de 14 anos, dia não programado) |
+| `401 Unauthorized` | Sem token, token inválido ou expirado, ou e-mail e senha inválidos no login |
+| `403 Forbidden` | Não usado: dado de outro usuário responde `404`, para não confirmar que ele existe |
 | `404 Not Found` | Recurso não encontrado |
 | `409 Conflict` | Conflito (e-mail já cadastrado, dia já marcado) |
 

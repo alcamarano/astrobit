@@ -8,6 +8,7 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 | --- | --- |
 | Produto | [Escopo da primeira versão](#escopo-da-primeira-versão) |
 | Produto | [Dias programados nos hábitos](#dias-programados-nos-hábitos) |
+| Produto | [Idade mínima de 14 anos](#idade-mínima-de-14-anos) |
 | Front-end | [Vite + React Router em vez de Next.js](#vite--react-router-em-vez-de-nextjs) |
 | Front-end | [Variáveis CSS em vez de Tailwind](#variáveis-css-em-vez-de-tailwind) |
 | Front-end | [Modais para criar e editar](#modais-para-criar-e-editar) |
@@ -17,12 +18,19 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 | Back-end | [Pacote base br.com.astrobit](#pacote-base-brcomastrobit) |
 | Back-end | [DTOs em vez de devolver entidades](#dtos-em-vez-de-devolver-entidades) |
 | Back-end | [Data de criação preenchida com @PrePersist](#data-de-criação-preenchida-com-prepersist) |
+| Back-end | [E-mail salvo em minúsculas](#e-mail-salvo-em-minúsculas) |
+| Back-end | [Cadastros simultâneos com o mesmo e-mail](#cadastros-simultâneos-com-o-mesmo-e-mail) |
 | Segurança | [Variáveis de ambiente para configurações sensíveis](#variáveis-de-ambiente-para-configurações-sensíveis) |
 | Segurança | [JWT para autenticação](#jwt-para-autenticação) |
 | Segurança | [BCrypt para senhas](#bcrypt-para-senhas) |
+| Segurança | [Senha entre 8 e 72 caracteres](#senha-entre-8-e-72-caracteres) |
+| Segurança | [OAuth2 Resource Server para validar o token](#oauth2-resource-server-para-validar-o-token) |
+| Segurança | [Token JWT com validade de 24 horas](#token-jwt-com-validade-de-24-horas) |
+| Segurança | [Login apenas confere, sem regras de formato](#login-apenas-confere-sem-regras-de-formato) |
 | API | [REST no nível 2 de Richardson](#rest-no-nível-2-de-richardson) |
 | API | [Concluir tarefa com PATCH no recurso](#concluir-tarefa-com-patch-no-recurso) |
 | API | [Tratamento global de erros](#tratamento-global-de-erros) |
+| API | [Cada usuário acessa só os próprios dados](#cada-usuário-acessa-só-os-próprios-dados) |
 | Banco de dados | [PostgreSQL como banco de dados](#postgresql-como-banco-de-dados) |
 | Banco de dados | [Flyway para migrations](#flyway-para-migrations) |
 | Banco de dados | [UUIDv7 como chave primária](#uuidv7-como-chave-primária) |
@@ -30,6 +38,7 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 | Banco de dados | [Exclusão em cascata](#exclusão-em-cascata) |
 | Banco de dados | [Descrição com limite de 300 caracteres](#descrição-com-limite-de-300-caracteres) |
 | Banco de dados | [Texto vazio salvo como null](#texto-vazio-salvo-como-null) |
+| Banco de dados | [Tarefas de teste apagadas na V3](#tarefas-de-teste-apagadas-na-v3) |
 | Banco de dados | [Modelagem no ERD Tool do pgAdmin](#modelagem-no-erd-tool-do-pgadmin) |
 | Publicação | [Neon, Render e Vercel](#neon-render-e-vercel) |
 
@@ -48,6 +57,12 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 - **Escolha:** cada hábito tem os dias da semana em que conta. Os outros dias são folga e não quebram a sequência.
 - **Alternativa:** hábitos sempre diários.
 - **Por quê:** nem todo hábito é diário (ex.: treinar 4 vezes por semana). Sem dias programados, a sequência quebraria nos dias de descanso.
+
+### Idade mínima de 14 anos
+
+- **Escolha:** o cadastro só aceita quem já completou 14 anos. A data de nascimento também precisa estar no passado (`@Past` no DTO).
+- **Onde fica:** a idade é verificada no service, porque as anotações de validação não calculam "14 anos antes de hoje". Resposta `400`.
+- **Por quê:** a LGPD exige consentimento dos pais para tratar dados de crianças (até 12 anos). Com o mínimo de 14, o projeto fica fora desse caso.
 
 ## Front-end
 
@@ -85,7 +100,7 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 ### Configuração do projeto no Spring Initializr
 
 - **Escolha:** Maven, Spring Boot 4.2.0, empacotamento Jar, configuração em `application.properties` e Java 25.
-- **Dependências:** Spring Web, Spring Data JPA, PostgreSQL Driver, Flyway Migration e Validation. O Spring Security entra quando a autenticação for implementada.
+- **Dependências:** Spring Web, Spring Data JPA, PostgreSQL Driver, Flyway Migration e Validation. O Spring Security e o OAuth2 Resource Server foram adicionados depois, com a autenticação.
 - **Alternativas:** Gradle no lugar do Maven; War no lugar do Jar; YAML no lugar do Properties.
 - **Por quê:** Maven é o gerenciador mais comum no ecossistema Java. O Jar traz o servidor (Tomcat) embutido e roda direto no Render. Versões `SNAPSHOT` foram evitadas por ainda estarem em desenvolvimento.
 
@@ -103,9 +118,21 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 
 ### Data de criação preenchida com @PrePersist
 
-- **Escolha:** um método anotado com `@PrePersist` na entidade preenche o `createdAt` com o momento atual, logo antes de salvar uma tarefa nova.
+- **Escolha:** um método anotado com `@PrePersist` na entidade preenche o `createdAt` com o momento atual, logo antes de salvar um registro novo (tarefas e usuários).
 - **Alternativa:** a anotação `@CreationTimestamp` do Hibernate.
 - **Por quê:** com o `@CreationTimestamp`, a data só era gerada no momento do INSERT, e a resposta da API era montada antes disso, voltando com `createdAt: null` mesmo com o valor gravado no banco. Com o `@PrePersist`, o valor já existe no objeto desde o `save`.
+
+### E-mail salvo em minúsculas
+
+- **Escolha:** o e-mail passa por `trim()` e `toLowerCase()` no service, no cadastro e no login, antes de qualquer consulta.
+- **Alternativa:** salvar e comparar o e-mail como veio.
+- **Por quê:** e-mail não diferencia maiúsculas. Sem a conversão, `Ana@email.com` e `ana@email.com` seriam duas contas, e o `UNIQUE` do banco não perceberia.
+
+### Cadastros simultâneos com o mesmo e-mail
+
+- **Escolha:** além do `existsByEmail`, o salvamento usa `saveAndFlush` dentro de um `try/catch`, que traduz o erro do `UNIQUE` (`DataIntegrityViolationException`) em `409`.
+- **Alternativas:** confiar só no `existsByEmail`; ou tratar a `DataIntegrityViolationException` no tratamento global de erros.
+- **Por quê:** duas requisições ao mesmo tempo podem passar pela checagem antes de qualquer uma salvar. O `UNIQUE` protege os dados, mas a segunda responderia `500`. A tradução fica no service porque a exceção é genérica (também ocorre com `NOT NULL` e FK), e só ali se sabe que a causa é o e-mail repetido. O `saveAndFlush` força o INSERT dentro do `try`.
 
 ## Segurança
 
@@ -126,6 +153,30 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 - **Escolha:** senhas guardadas como hash BCrypt.
 - **Por quê:** a senha nunca é armazenada nem criptografada de forma reversível. O hash não pode ser desfeito, e o BCrypt é lento de propósito e usa salt, o que dificulta ataques.
 
+### Senha entre 8 e 72 caracteres
+
+- **Escolha:** `@Size(min = 8, max = 72)` no cadastro.
+- **Por quê:** 8 é o mínimo recomendado para senhas. O máximo de 72 vem do BCrypt, que considera apenas os primeiros 72 bytes; acima disso, o restante seria ignorado sem aviso, e versões recentes do Spring Security recusam senhas maiores.
+
+### OAuth2 Resource Server para validar o token
+
+- **Escolha:** o módulo OAuth2 Resource Server do Spring Security, com `JwtEncoder` e `JwtDecoder` (Nimbus) e algoritmo HS256.
+- **Alternativa:** um filtro próprio com uma biblioteca como a jjwt.
+- **Por quê:** é a solução oficial do Spring. Ele lê o cabeçalho `Authorization`, confere assinatura e expiração e responde `401` sozinho, sem código de filtro escrito à mão. O HS256 usa uma chave secreta única para assinar e conferir, o que basta porque a mesma API faz as duas coisas.
+
+### Token JWT com validade de 24 horas
+
+- **Escolha:** o token expira 24 horas depois do login (`astrobit.jwt.expiration=24`).
+- **Alternativas:** 1 hora (mais seguro, mas pede login várias vezes por dia) ou 7 dias (mais cômodo, mas um token vazado vale por uma semana).
+- **Por quê:** sem refresh token (fora do escopo da versão 1), 24 horas equilibra segurança e comodidade: um login por dia, e um token vazado perde a validade logo.
+- **Chave de assinatura:** aleatória, com 32 bytes (mínimo do HS256), na variável de ambiente `JWT_SECRET`. Cada ambiente tem a sua.
+
+### Login apenas confere, sem regras de formato
+
+- **Escolha:** o `LoginRequest` só tem `@NotBlank`, sem `@Email` e sem `@Size`. E-mail inexistente e senha errada respondem igual: `401` "E-mail ou senha inválidos.".
+- **Alternativa:** repetir as validações do cadastro e responder cada caso com uma mensagem própria.
+- **Por quê:** regras de formato servem para criar uma senha, não para conferir uma existente. Se o formato mudar no cadastro (ex.: senha mínima maior), contas antigas continuam entrando. E uma resposta única não revela quais e-mails estão cadastrados.
+
 ## API
 
 ### REST no nível 2 de Richardson
@@ -143,7 +194,13 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 
 - **Escolha:** uma classe com `@RestControllerAdvice` converte as exceções de todos os controllers em respostas com um formato único (`status`, `message` e `timestamp`).
 - **Alternativa:** tratar os erros em cada controller, ou usar a resposta padrão do Spring.
-- **Por quê:** o front-end sempre sabe onde ler a mensagem, e os códigos ficam corretos: tarefa inexistente responde `404` e dado inválido responde `400`, com as mensagens das validações. Erros inesperados respondem `500` com uma mensagem genérica; o detalhe fica apenas no log do servidor, para não expor informações internas.
+- **Por quê:** o front-end sempre sabe onde ler a mensagem, e os códigos ficam corretos: dado inválido responde `400`, login inválido `401`, tarefa inexistente `404` e e-mail já cadastrado `409`, cada um com sua mensagem. Erros inesperados respondem `500` com uma mensagem genérica; o detalhe fica apenas no log do servidor, para não expor informações internas.
+
+### Cada usuário acessa só os próprios dados
+
+- **Escolha:** o id do usuário vem do `sub` do token, nunca do corpo ou da URL. Toda consulta de tarefas filtra por ele, e uma tarefa de outro usuário responde `404`.
+- **Alternativa:** receber o id do usuário na requisição; responder `403` para tarefa de outro usuário.
+- **Por quê:** o token é assinado, então o `sub` não pode ser falsificado; um id enviado pelo cliente poderia ser trocado. O `404` não confirma que a tarefa existe, enquanto o `403` revelaria isso a quem tenta adivinhar ids.
 
 ## Banco de dados
 
@@ -189,6 +246,12 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 - **Escolha:** descrições vazias ou só com espaços são convertidas para `null` antes de salvar.
 - **Alternativa:** salvar o texto como veio.
 - **Por quê:** sem a conversão, "sem descrição" teria duas representações no banco (`null` e `""`), o que complica consultas e comparações. A regra fica em um método auxiliar do service, reutilizável para outros textos opcionais.
+
+### Tarefas de teste apagadas na V3
+
+- **Escolha:** a migration V3 apaga as tarefas existentes antes de criar a coluna `user_id` como `NOT NULL`.
+- **Alternativas:** criar a coluna aceitando `null`; ou atribuir as tarefas antigas a um usuário padrão.
+- **Por quê:** só existiam tarefas de teste, criadas antes do login. Uma coluna `NOT NULL` não pode ser criada com linhas sem valor, e aceitar `null` permitiria tarefas sem dono para sempre.
 
 ### Modelagem no ERD Tool do pgAdmin
 

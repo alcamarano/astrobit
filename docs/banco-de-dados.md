@@ -14,6 +14,7 @@ O diagrama editável está em [`banco-de-dados.pgerd`](./banco-de-dados.pgerd) e
   - [habits](#habits)
   - [habit_days](#habit_days)
   - [habit_checks](#habit_checks)
+- [Migrations](#migrations)
 - [Relacionamentos](#relacionamentos)
 - [Regras garantidas pelo back-end](#regras-garantidas-pelo-back-end)
 
@@ -112,7 +113,7 @@ Contas de usuário.
 
 Tarefas do usuário. Toda tarefa tem uma data.
 
-> A coluna `user_id`, a chave estrangeira `fk_tasks_user` e o índice `idx_tasks_user_id` são adicionados junto com a autenticação.
+> A coluna `user_id`, a chave estrangeira `fk_tasks_user` e o índice `idx_tasks_user_id` foram adicionados na migration V3, junto com a autenticação.
 
 | Coluna | Tipo | Nulo | Padrão | Descrição |
 | --- | --- | :---: | --- | --- |
@@ -187,6 +188,18 @@ Registro de cada dia em que o hábito foi cumprido.
 | `fk_habit_checks_habit` | Foreign key | `(habit_id)` → `habits(id)`, `ON DELETE CASCADE` |
 | `uq_habit_checks_habit_date` | Unique composta | `(habit_id, check_date)`: um hábito só é marcado uma vez por dia |
 
+## Migrations
+
+Ficam em `backend/src/main/resources/db/migration` e rodam em ordem quando a aplicação inicia. Uma migration já executada nunca é editada: qualquer mudança vira uma migration nova.
+
+| Versão | Arquivo | O que faz |
+| --- | --- | --- |
+| V1 | `V1__create_tasks_table.sql` | Cria a tabela `tasks` |
+| V2 | `V2__create_users_table.sql` | Cria a tabela `users` |
+| V3 | `V3__add_user_id_to_tasks.sql` | Apaga as tarefas de teste e liga cada tarefa a um usuário (`user_id`, `fk_tasks_user`, `idx_tasks_user_id`) |
+
+As tabelas de hábitos (`habits`, `habit_days` e `habit_checks`) entram nas próximas migrations.
+
 ## Relacionamentos
 
 | Origem | Destino | Tipo | Ao apagar a origem |
@@ -205,5 +218,6 @@ Algumas regras dependem de mais de uma tabela ou da data atual, então o banco n
 - Todo hábito precisa de **pelo menos um** dia programado.
 - Um hábito só pode ser marcado em um **dia programado**.
 - O e-mail é convertido para **minúsculas** antes de salvar, para que `Ana@Email.com` e `ana@email.com` não virem duas contas.
+- O cadastro só aceita quem já completou **14 anos**, calculado a partir da `birth_date` e da data atual.
 - Cada usuário só acessa as **próprias** tarefas e hábitos.
 - Descrições vazias ou só com espaços são salvas como `null`, para que "sem descrição" tenha uma única representação.
