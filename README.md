@@ -106,7 +106,7 @@ astrobit/
 - [x] Design das telas (desktop e celular, temas claro e escuro)
 - [x] Back-end: tarefas
 - [x] Back-end: usuários, login e JWT
-- [ ] Back-end: hábitos com dias programados
+- [x] Back-end: hábitos com dias programados
 - [ ] Front-end: telas e navegação
 - [ ] Integração front-end e back-end
 - [ ] Tema claro e escuro
