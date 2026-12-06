@@ -46,6 +46,30 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage(), Instant.now());
     }
 
+    @ExceptionHandler(HabitNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleHabitNotFound(HabitNotFoundException ex) {
+        return new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage(), Instant.now());
+    }
+
+    @ExceptionHandler(DayNotScheduledException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleDayNotScheduled(DayNotScheduledException ex) {
+        return new ErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage(), Instant.now());
+    }
+
+    @ExceptionHandler(DayAlreadyCheckedException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleDayAlreadyChecked(DayAlreadyCheckedException ex) {
+        return new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage(), Instant.now());
+    }
+
+    @ExceptionHandler(HabitCheckNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleHabitCheckNotFound(HabitCheckNotFoundException ex) {
+        return new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage(), Instant.now());
+    }
+
     // Devolve a mensagem da primeira validação que falhou (definida nos DTOs)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
