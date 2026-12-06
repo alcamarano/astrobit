@@ -197,8 +197,8 @@ Ficam em `backend/src/main/resources/db/migration` e rodam em ordem quando a apl
 | V1 | `V1__create_tasks_table.sql` | Cria a tabela `tasks` |
 | V2 | `V2__create_users_table.sql` | Cria a tabela `users` |
 | V3 | `V3__add_user_id_to_tasks.sql` | Apaga as tarefas de teste e liga cada tarefa a um usuário (`user_id`, `fk_tasks_user`, `idx_tasks_user_id`) |
-
-As tabelas de hábitos (`habits`, `habit_days` e `habit_checks`) entram nas próximas migrations.
+| V4 | `V4__create_habits_tables.sql` | Cria as tabelas `habits` e `habit_days` |
+| V5 | `V5__create_habit_checks_table.sql` | Cria a tabela `habit_checks` |
 
 ## Relacionamentos
 
@@ -217,6 +217,7 @@ Algumas regras dependem de mais de uma tabela ou da data atual, então o banco n
 
 - Todo hábito precisa de **pelo menos um** dia programado.
 - Um hábito só pode ser marcado em um **dia programado**.
+- Um hábito não pode ser marcado em um **dia futuro**, só hoje ou em dias passados.
 - O e-mail é convertido para **minúsculas** antes de salvar, para que `Ana@Email.com` e `ana@email.com` não virem duas contas.
 - O cadastro só aceita quem já completou **14 anos**, calculado a partir da `birth_date` e da data atual.
 - Cada usuário só acessa as **próprias** tarefas e hábitos.

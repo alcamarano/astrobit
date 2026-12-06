@@ -236,6 +236,112 @@ Ao concluir, `completedAt` recebe o momento da conclusão. Ao desmarcar (`false`
 | `POST` | `/api/habits/{id}/checks` | Marca um dia como cumprido | 🔒 |
 | `DELETE` | `/api/habits/{id}/checks/{date}` | Desmarca um dia | 🔒 |
 
+> Cada usuário só vê e altera os próprios hábitos. Um hábito de outro usuário responde `404`. Os dias da semana vão de `1` (segunda) a `7` (domingo).
+
+#### Listar hábitos
+
+`GET /api/habits?week=AAAA-MM-DD` 🔒
+
+| Parâmetro | Valores | Padrão |
+| --- | --- | --- |
+| `week` | qualquer data da semana desejada; é ajustada para a segunda-feira | semana atual |
+
+Os hábitos vêm em ordem alfabética pelo nome.
+
+**Resposta `200 OK`**
+
+```json
+[
+  {
+    "id": "019ff2c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
+    "name": "Treinar",
+    "description": "Academia ou corrida",
+    "days": [1, 3, 5],
+    "weekChecks": ["2026-11-30", "2026-12-02"],
+    "streak": 2,
+    "createdAt": "2026-11-28T10:15:00Z"
+  }
+]
+```
+
+| Campo | Descrição |
+| --- | --- |
+| `days` | dias programados, em ordem crescente |
+| `weekChecks` | datas marcadas na semana pedida |
+| `streak` | dias programados seguidos cumpridos até hoje; dias de folga não quebram, e hoje sem marcação também não |
+
+#### Criar hábito
+
+`POST /api/habits` 🔒
+
+**Requisição**
+
+```json
+{
+  "name": "Treinar",
+  "description": "Academia ou corrida",
+  "days": [1, 3, 5]
+}
+```
+
+| Campo | Obrigatório | Regra |
+| --- | :---: | --- |
+| `name` | sim | até 100 caracteres |
+| `description` | não | até 300 caracteres; vazio é salvo como `null` |
+| `days` | sim | pelo menos um dia, cada um de `1` a `7` |
+
+**Resposta `201 Created`**: o hábito criado, no mesmo formato da listagem, com `weekChecks` vazio e `streak` `0`.
+
+**Possíveis erros:** `400` (nome vazio, texto acima do limite, nenhum dia ou dia fora de 1 a 7).
+
+#### Editar hábito
+
+`PUT /api/habits/{id}` 🔒
+
+**Requisição:** os mesmos campos e regras do criar.
+
+**Resposta `200 OK`**: o hábito atualizado, com a semana atual e a sequência.
+
+**Possíveis erros:** `400` (dados inválidos ou id em formato inválido), `404` (hábito não encontrado ou de outro usuário).
+
+#### Apagar hábito
+
+`DELETE /api/habits/{id}` 🔒
+
+Apaga também os dias programados e todo o histórico de marcações.
+
+**Resposta `204 No Content`**: sem corpo.
+
+**Possíveis erros:** `400` (id em formato inválido), `404` (hábito não encontrado ou de outro usuário).
+
+#### Marcar um dia
+
+`POST /api/habits/{id}/checks` 🔒
+
+**Requisição**
+
+```json
+{
+  "date": "2026-12-04"
+}
+```
+
+O dia pode ser hoje ou um dia passado, desde que esteja programado no hábito.
+
+**Resposta `201 Created`**: sem corpo. Para ver a semana e a sequência atualizadas, liste os hábitos de novo.
+
+**Possíveis erros:** `400` (data ausente, data futura ou dia não programado), `404` (hábito não encontrado ou de outro usuário), `409` (dia já marcado).
+
+#### Desmarcar um dia
+
+`DELETE /api/habits/{id}/checks/{date}` 🔒
+
+A data vai na URL, no formato `AAAA-MM-DD`.
+
+**Resposta `204 No Content`**: sem corpo.
+
+**Possíveis erros:** `400` (id ou data em formato inválido), `404` (hábito não encontrado, de outro usuário ou dia não marcado).
+
 ### Painel Início
 
 | Método | Rota | Descrição | |
@@ -256,7 +362,7 @@ Ao concluir, `completedAt` recebe o momento da conclusão. Ao desmarcar (`false`
 
 | Código | Quando |
 | --- | --- |
-| `400 Bad Request` | Dado inválido (campo vazio, senha curta, idade abaixo de 14 anos, dia não programado) |
+| `400 Bad Request` | Dado inválido (campo vazio, senha curta, idade abaixo de 14 anos, dia não programado, data futura) |
 | `401 Unauthorized` | Sem token, token inválido ou expirado, ou e-mail e senha inválidos no login |
 | `403 Forbidden` | Não usado: dado de outro usuário responde `404`, para não confirmar que ele existe |
 | `404 Not Found` | Recurso não encontrado |

@@ -9,6 +9,9 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 | Produto | [Escopo da primeira versão](#escopo-da-primeira-versão) |
 | Produto | [Dias programados nos hábitos](#dias-programados-nos-hábitos) |
 | Produto | [Idade mínima de 14 anos](#idade-mínima-de-14-anos) |
+| Produto | [Marcar dias passados, nunca futuros](#marcar-dias-passados-nunca-futuros) |
+| Produto | [Sequência que não quebra no dia de hoje](#sequência-que-não-quebra-no-dia-de-hoje) |
+| Produto | [Hábitos em ordem alfabética](#hábitos-em-ordem-alfabética) |
 | Front-end | [Vite + React Router em vez de Next.js](#vite--react-router-em-vez-de-nextjs) |
 | Front-end | [Variáveis CSS em vez de Tailwind](#variáveis-css-em-vez-de-tailwind) |
 | Front-end | [Modais para criar e editar](#modais-para-criar-e-editar) |
@@ -20,6 +23,8 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 | Back-end | [Data de criação preenchida com @PrePersist](#data-de-criação-preenchida-com-prepersist) |
 | Back-end | [E-mail salvo em minúsculas](#e-mail-salvo-em-minúsculas) |
 | Back-end | [Cadastros simultâneos com o mesmo e-mail](#cadastros-simultâneos-com-o-mesmo-e-mail) |
+| Back-end | [Dias programados com @ElementCollection](#dias-programados-com-elementcollection) |
+| Back-end | [Sequência calculada na hora](#sequência-calculada-na-hora) |
 | Segurança | [Variáveis de ambiente para configurações sensíveis](#variáveis-de-ambiente-para-configurações-sensíveis) |
 | Segurança | [JWT para autenticação](#jwt-para-autenticação) |
 | Segurança | [BCrypt para senhas](#bcrypt-para-senhas) |
@@ -31,6 +36,8 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 | API | [Concluir tarefa com PATCH no recurso](#concluir-tarefa-com-patch-no-recurso) |
 | API | [Tratamento global de erros](#tratamento-global-de-erros) |
 | API | [Cada usuário acessa só os próprios dados](#cada-usuário-acessa-só-os-próprios-dados) |
+| API | [Semana pedida por qualquer dia dela](#semana-pedida-por-qualquer-dia-dela) |
+| API | [Marcar um dia responde 201 sem corpo](#marcar-um-dia-responde-201-sem-corpo) |
 | Banco de dados | [PostgreSQL como banco de dados](#postgresql-como-banco-de-dados) |
 | Banco de dados | [Flyway para migrations](#flyway-para-migrations) |
 | Banco de dados | [UUIDv7 como chave primária](#uuidv7-como-chave-primária) |
@@ -39,6 +46,7 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 | Banco de dados | [Descrição com limite de 300 caracteres](#descrição-com-limite-de-300-caracteres) |
 | Banco de dados | [Texto vazio salvo como null](#texto-vazio-salvo-como-null) |
 | Banco de dados | [Tarefas de teste apagadas na V3](#tarefas-de-teste-apagadas-na-v3) |
+| Banco de dados | [Sem índice extra em habit_days e habit_checks](#sem-índice-extra-em-habit_days-e-habit_checks) |
 | Banco de dados | [Modelagem no ERD Tool do pgAdmin](#modelagem-no-erd-tool-do-pgadmin) |
 | Publicação | [Neon, Render e Vercel](#neon-render-e-vercel) |
 
@@ -63,6 +71,23 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 - **Escolha:** o cadastro só aceita quem já completou 14 anos. A data de nascimento também precisa estar no passado (`@Past` no DTO).
 - **Onde fica:** a idade é verificada no service, porque as anotações de validação não calculam "14 anos antes de hoje". Resposta `400`.
 - **Por quê:** a LGPD exige consentimento dos pais para tratar dados de crianças (até 12 anos). Com o mínimo de 14, o projeto fica fora desse caso.
+
+### Marcar dias passados, nunca futuros
+
+- **Escolha:** um hábito pode ser marcado ou desmarcado em qualquer dia passado programado, mas nunca em um dia futuro (`@PastOrPresent`).
+- **Alternativas:** liberar qualquer data; ou permitir marcar só o dia de hoje.
+- **Por quê:** quem esqueceu de marcar ontem consegue corrigir, mas ninguém infla a sequência marcando dias que ainda não aconteceram.
+
+### Sequência que não quebra no dia de hoje
+
+- **Escolha:** a sequência conta os dias programados seguidos cumpridos, de hoje para trás. Dias de folga são pulados, e o dia de hoje sem marcação não quebra a contagem.
+- **Por quê:** o dia ainda não acabou. Sem essa regra, a sequência zeraria toda manhã até a pessoa marcar o hábito.
+
+### Hábitos em ordem alfabética
+
+- **Escolha:** a lista de hábitos vem ordenada pelo nome.
+- **Alternativa:** ordem de criação.
+- **Por quê:** hábito não tem data como a tarefa, e a ordem alfabética facilita encontrar um hábito na lista.
 
 ## Front-end
 
@@ -118,7 +143,7 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 
 ### Data de criação preenchida com @PrePersist
 
-- **Escolha:** um método anotado com `@PrePersist` na entidade preenche o `createdAt` com o momento atual, logo antes de salvar um registro novo (tarefas e usuários).
+- **Escolha:** um método anotado com `@PrePersist` na entidade preenche o `createdAt` com o momento atual, logo antes de salvar um registro novo (tarefas, usuários, hábitos e marcações).
 - **Alternativa:** a anotação `@CreationTimestamp` do Hibernate.
 - **Por quê:** com o `@CreationTimestamp`, a data só era gerada no momento do INSERT, e a resposta da API era montada antes disso, voltando com `createdAt: null` mesmo com o valor gravado no banco. Com o `@PrePersist`, o valor já existe no objeto desde o `save`.
 
@@ -133,6 +158,20 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 - **Escolha:** além do `existsByEmail`, o salvamento usa `saveAndFlush` dentro de um `try/catch`, que traduz o erro do `UNIQUE` (`DataIntegrityViolationException`) em `409`.
 - **Alternativas:** confiar só no `existsByEmail`; ou tratar a `DataIntegrityViolationException` no tratamento global de erros.
 - **Por quê:** duas requisições ao mesmo tempo podem passar pela checagem antes de qualquer uma salvar. O `UNIQUE` protege os dados, mas a segunda responderia `500`. A tradução fica no service porque a exceção é genérica (também ocorre com `NOT NULL` e FK), e só ali se sabe que a causa é o e-mail repetido. O `saveAndFlush` força o INSERT dentro do `try`.
+- **Também usado em:** marcação de hábitos, com o `UNIQUE (habit_id, check_date)` traduzido para `409` "Este dia já foi marcado.".
+
+### Dias programados com @ElementCollection
+
+- **Escolha:** os dias do hábito são um `Set<Short>` na entidade `Habit`, mapeado com `@ElementCollection` para a tabela `habit_days`.
+- **Alternativa:** uma entidade própria para `habit_days`, com chave composta (`@EmbeddedId`).
+- **Por quê:** a tabela só guarda números ligados ao hábito, sem id nem outros dados, e o `@ElementCollection` existe para esse caso. O tipo é `Short` porque a coluna é `smallint`: com `Integer`, a validação do Hibernate falha.
+
+### Sequência calculada na hora
+
+- **Escolha:** a sequência é calculada a cada listagem, a partir das marcações do hábito.
+- **Alternativa:** guardar a sequência numa coluna e atualizá-la a cada marcação.
+- **Por quê:** um valor calculado nunca fica desatualizado. Uma coluna precisaria ser corrigida em toda marcação, desmarcação, mudança nos dias programados e virada de dia.
+- **Custo:** consultas por hábito a cada listagem. Irrelevante no volume de um usuário, mas é o ponto a otimizar se o projeto crescer.
 
 ## Segurança
 
@@ -194,13 +233,24 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 
 - **Escolha:** uma classe com `@RestControllerAdvice` converte as exceções de todos os controllers em respostas com um formato único (`status`, `message` e `timestamp`).
 - **Alternativa:** tratar os erros em cada controller, ou usar a resposta padrão do Spring.
-- **Por quê:** o front-end sempre sabe onde ler a mensagem, e os códigos ficam corretos: dado inválido responde `400`, login inválido `401`, tarefa inexistente `404` e e-mail já cadastrado `409`, cada um com sua mensagem. Erros inesperados respondem `500` com uma mensagem genérica; o detalhe fica apenas no log do servidor, para não expor informações internas.
+- **Por quê:** o front-end sempre sabe onde ler a mensagem, e os códigos ficam corretos: dado inválido responde `400`, login inválido `401`, tarefa ou hábito inexistente `404` e conflito `409` (e-mail já cadastrado ou dia já marcado), cada um com sua mensagem. Erros inesperados respondem `500` com uma mensagem genérica; o detalhe fica apenas no log do servidor, para não expor informações internas.
 
 ### Cada usuário acessa só os próprios dados
 
-- **Escolha:** o id do usuário vem do `sub` do token, nunca do corpo ou da URL. Toda consulta de tarefas filtra por ele, e uma tarefa de outro usuário responde `404`.
-- **Alternativa:** receber o id do usuário na requisição; responder `403` para tarefa de outro usuário.
-- **Por quê:** o token é assinado, então o `sub` não pode ser falsificado; um id enviado pelo cliente poderia ser trocado. O `404` não confirma que a tarefa existe, enquanto o `403` revelaria isso a quem tenta adivinhar ids.
+- **Escolha:** o id do usuário vem do `sub` do token, nunca do corpo ou da URL. Toda consulta de tarefas e hábitos filtra por ele, e um registro de outro usuário responde `404`.
+- **Alternativa:** receber o id do usuário na requisição; responder `403` para registro de outro usuário.
+- **Por quê:** o token é assinado, então o `sub` não pode ser falsificado; um id enviado pelo cliente poderia ser trocado. O `404` não confirma que o registro existe, enquanto o `403` revelaria isso a quem tenta adivinhar ids.
+
+### Semana pedida por qualquer dia dela
+
+- **Escolha:** `GET /api/habits?week=AAAA-MM-DD` aceita qualquer data e a ajusta para a segunda-feira daquela semana. Sem o parâmetro, vale a semana atual.
+- **Por quê:** o front não precisa calcular a segunda-feira, e um dia errado nunca gera uma semana quebrada.
+
+### Marcar um dia responde 201 sem corpo
+
+- **Escolha:** `POST /api/habits/{id}/checks` responde `201` sem corpo, e o desmarcar responde `204`.
+- **Alternativa:** devolver o hábito atualizado, com a semana e a sequência.
+- **Por quê:** mantém o service simples; o front atualiza a tela pedindo a lista de novo. Pode mudar na fase do front-end, se a segunda requisição fizer falta.
 
 ## Banco de dados
 
@@ -252,6 +302,11 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 - **Escolha:** a migration V3 apaga as tarefas existentes antes de criar a coluna `user_id` como `NOT NULL`.
 - **Alternativas:** criar a coluna aceitando `null`; ou atribuir as tarefas antigas a um usuário padrão.
 - **Por quê:** só existiam tarefas de teste, criadas antes do login. Uma coluna `NOT NULL` não pode ser criada com linhas sem valor, e aceitar `null` permitiria tarefas sem dono para sempre.
+
+### Sem índice extra em habit_days e habit_checks
+
+- **Escolha:** as duas tabelas não têm índice separado para `habit_id`.
+- **Por quê:** a chave primária composta `(habit_id, day_of_week)` e o `UNIQUE (habit_id, check_date)` já criam índices que começam por `habit_id`, e um índice composto atende às buscas pela primeira coluna. Um índice separado seria repetido.
 
 ### Modelagem no ERD Tool do pgAdmin
 
