@@ -1,0 +1,16 @@
+/* Estilos do componente Bit (CSS Module: as classes só valem neste componente) */
+
+/* Dia não marcado: tamanho do Figma (20px) e cor de "apagado" */
+.bit {
+    width: 20px;
+    height: 20px;
+    background-color: var(--color-dot-off);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Dia marcado: só troca o fundo pela cor de destaque */
+/* Usada junto com .bit, que continua dando o tamanho e os cantos */
+.checked {
+    background-color: var(--color-accent);
+}

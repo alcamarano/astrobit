@@ -1,0 +1,75 @@
+/* Estilos globais: valem no app inteiro */
+/* As variáveis seguem os nomes do Figma, com "/" trocado por "-" */
+
+/* Variáveis do tema claro, usado por padrão */
+/* Fontes, tamanhos e cantos são iguais nos dois temas, por isso só ficam aqui */
+:root {
+  /* Cores Tema Claro */
+  --color-bg: #f4f4fb;
+  --color-surface: #ffffff;
+  --color-border: #dadaec;
+  --color-text: #15132b;
+  --color-text-muted: #55536e;
+  --color-primary: #4b3fd1;
+  --color-on-primary: #ffffff;
+  --color-link: #4b3fd1;
+  --color-accent: #f4a51c;
+  --color-accent-strong: #8a5300;
+  --color-accent-soft: #fff1d6;
+  --color-on-accent: #1a1530;
+  --color-danger: #b42318;
+  --color-dot-off: #e6e5f3;
+
+  /* Fontes */
+  --font-body: 'Inter', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  /* Tamanhos de texto */
+  --font-size-micro: 12px;
+  --font-size-caption: 13px;
+  --font-size-label: 14px;
+  --font-size-body-sm: 15px;
+  --font-size-body: 16px;
+  --font-size-body-lg: 17px;
+  --font-size-h3: 22px;
+  --font-size-h2: 40px;
+
+  /* Cantos arredondados */
+  --radius-sm: 10px;
+  --radius-lg: 24px;
+}
+
+/* Tema escuro: ativado com data-theme="dark" na tag <html> */
+/* Sobrescreve só as cores; precisa vir depois do :root para ter prioridade */
+[data-theme='dark'] {
+  /* Cores Tema Escuro */
+  --color-bg: #0b0d1f;
+  --color-surface: #13152e;
+  --color-border: #272a4f;
+  --color-text: #ecebfa;
+  --color-text-muted: #a3a1c9;
+  --color-primary: #a99cff;
+  --color-on-primary: #0b0d1f;
+  --color-link: #a99cff;
+  --color-accent: #ffc24d;
+  --color-accent-strong: #ffd27a;
+  --color-accent-soft: #3a2a0e;
+  --color-dot-off: #23264a;
+}
+
+/* box-sizing: border-box faz a largura incluir padding e borda */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Base da página: fundo, cor e fonte vindas das variáveis do tema */
+body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font: var(--font-body);
+    font-size: var(--font-size-body);
+}
