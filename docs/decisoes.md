@@ -15,6 +15,10 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 | Front-end | [Vite + React Router em vez de Next.js](#vite--react-router-em-vez-de-nextjs) |
 | Front-end | [Variáveis CSS em vez de Tailwind](#variáveis-css-em-vez-de-tailwind) |
 | Front-end | [Modais para criar e editar](#modais-para-criar-e-editar) |
+| Front-end | [Criação do projeto com Vite](#criação-do-projeto-com-vite) |
+| Front-end | [Pastas organizadas por papel](#pastas-organizadas-por-papel) |
+| Front-end | [Variáveis CSS com os nomes do Figma](#variáveis-css-com-os-nomes-do-figma) |
+| Front-end | [Fontes pelo Google Fonts](#fontes-pelo-google-fonts) |
 | Back-end | [Java e Spring Boot](#java-e-spring-boot) |
 | Back-end | [Oracle JDK 25](#oracle-jdk-25) |
 | Back-end | [Configuração do projeto no Spring Initializr](#configuração-do-projeto-no-spring-initializr) |
@@ -107,6 +111,29 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 
 - **Escolha:** toda criação e edição acontece em modal (gaveta inferior no celular).
 - **Por quê:** a pessoa não sai da tela em que está, e o padrão fica igual em todo o app.
+
+### Criação do projeto com Vite
+
+- **Escolha:** `npm create vite@latest` com o modelo `react-ts` (React + TypeScript), ESLint como linter e sem o Vite DevTools.
+- **Alternativas:** Oxlint, o linter sugerido pelo Vite; Create React App, descontinuado.
+- **Por quê:** o ESLint é o padrão do mercado e tem muito mais documentação, o que ajuda quem está aprendendo. O Oxlint é mais rápido, mas ainda é menos usado. O Vite DevTools ficou de fora por ser um extra de diagnóstico, que pode entrar depois se fizer falta.
+
+### Pastas organizadas por papel
+
+- **Escolha:** `src/` dividida em `components/`, `pages/`, `services/`, `contexts/`, `types/` e `styles/`.
+- **Alternativa:** organizar por funcionalidade (uma pasta para tarefas, outra para hábitos).
+- **Por quê:** segue a mesma lógica das camadas do back-end, e o projeto é pequeno o bastante para a divisão por papel não ficar confusa. Cada componente tem o seu CSS Module ao lado (`Bit.tsx` e `Bit.module.css`).
+
+### Variáveis CSS com os nomes do Figma
+
+- **Escolha:** cores, fontes, tamanhos de texto e cantos viram variáveis no `styles/global.css`, com os mesmos nomes das variáveis do Figma (`color/primary` → `--color-primary`). O tema escuro é um bloco `[data-theme='dark']` que sobrescreve só as cores.
+- **Por quê:** o design e o código falam a mesma língua, e uma mudança de cor no Figma tem um lugar só para ser aplicada. Para trocar de tema, basta colocar ou tirar o `data-theme="dark"` da tag `<html>`.
+
+### Fontes pelo Google Fonts
+
+- **Escolha:** Inter, Space Grotesk e Space Mono carregadas pelo Google Fonts, só com os pesos usados no Figma.
+- **Alternativa:** baixar os arquivos das fontes para dentro do projeto.
+- **Por quê:** é a forma mais simples de começar, e carregar só os pesos usados deixa a página mais leve. O `preconnect` abre a conexão com o Google mais cedo, para a fonte aparecer mais rápido.
 
 ## Back-end
 

@@ -6,7 +6,7 @@ Como as partes do AstroBit se organizam e conversam entre si.
 
 ```
 Navegador → Front-end (React)
-              ↓  requisições HTTP com JSON
+              ↓  requisições HTTP com JSON + token JWT
            Back-end (Spring Boot)
               ↓  JPA
            Banco de dados (PostgreSQL)
@@ -64,14 +64,49 @@ br.com.astrobit.api
   repository/   → acesso ao banco
   entity/       → tabelas mapeadas
   dto/          → entrada e saída da API
+  exception/    → exceções próprias e o tratamento global de erros
+  config/       → configuração de segurança e do JWT
+  security/     → geração do token JWT
 ```
 
 ### Configuração
 
-A conexão com o banco é configurada no `application.properties`, que lê os valores de **variáveis de ambiente**. Nenhuma senha fica no código.
+A conexão com o banco e a chave do JWT são configuradas no `application.properties`, que lê os valores de **variáveis de ambiente**. Nenhuma senha ou chave fica no código.
 
 | Variável | Para que serve |
 | --- | --- |
 | `DB_URL` | Endereço do banco (JDBC) |
 | `DB_USERNAME` | Usuário do banco |
 | `DB_PASSWORD` | Senha do banco |
+| `JWT_SECRET` | Chave secreta que assina e confere os tokens JWT (Base64, 32 bytes) |
+
+## Front-end
+
+### Como a página é montada
+
+O front-end é uma **SPA** (aplicação de página única): existe um só `index.html`, e o React desenha todas as telas dentro dele. Trocar de tela não recarrega a página.
+
+```
+index.html  →  <div id="root">
+                  └─ main.tsx desenha o App ali dentro
+                       └─ App e os demais componentes
+```
+
+### Pastas
+
+```
+src/
+  components/   → peças reutilizáveis (ex.: Bit)
+  pages/        → uma por tela
+  services/     → comunicação com a API
+  contexts/     → dados compartilhados entre telas (usuário logado, tema)
+  types/        → formato dos dados da API
+  styles/       → CSS global e variáveis
+```
+
+Cada pasta passa a existir quando o primeiro arquivo entra nela.
+
+### Estilos
+
+- **`styles/global.css`**: as variáveis de cor, fonte, tamanho de texto e cantos, com os mesmos nomes do Figma. O tema escuro é um bloco `[data-theme='dark']` que troca só as cores.
+- **CSS Modules**: cada componente tem o seu arquivo `.module.css` ao lado (ex.: `Bit.module.css`), e as classes dele só valem naquele componente.
