@@ -1,0 +1,142 @@
+/* Coluna principal: saudação, resumo e as duas colunas de painéis */
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 40px 0;
+}
+
+/* Bloco da saudação: data, título e frase de resumo */
+.greeting {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Data de hoje por extenso, em fonte mono */
+.date {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-caption);
+    font-weight: 700;
+}
+
+/* "Bom dia, Augusto": cresce com a tela, entre o h1-form e o h2 */
+.title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(var(--font-size-h1-form), 1.1vw + 27px, var(--font-size-h2));
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+/* Frase com as missões cumpridas no dia */
+.summary {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-lg);
+    line-height: 1.55;
+}
+
+/* Os três StatCards lado a lado, com a mesma largura */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+/* Painel de tarefas e painel de hábitos lado a lado */
+.columns {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+/* Caixa de cada painel */
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+/* Topo do painel: título à esquerda e link "Ver todas" à direita */
+.panelTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panelTitle {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-h3);
+    line-height: 1.25;
+}
+
+.panelLink {
+    color: var(--color-link);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Linha de hábito: nome, os sete Bits e a sequência */
+.habitRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* flex: 1 faz o nome ocupar o espaço que sobra e empurra os Bits para a direita */
+.habitName {
+    flex: 1;
+    font-size: var(--font-size-label);
+    font-weight: 500;
+}
+
+/* Letra do dia com a mesma largura do Bit, para ficar alinhada em cima dele */
+.dayLabel {
+    width: 20px;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-micro);
+    font-weight: 600;
+}
+
+/* Largura fixa para todas as sequências terminarem na mesma linha */
+.streak {
+    width: 52px;
+    text-align: right;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-micro);
+}
+
+/* Tablet: os painéis ficam um embaixo do outro */
+@media (max-width: 1100px) {
+    .columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Celular: menos respiro, StatCards empilhados e sem a sequência nos hábitos */
+@media (max-width: 700px) {
+    .page {
+        gap: 20px;
+        padding: 24px 0;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .streak {
+        display: none;
+    }
+}

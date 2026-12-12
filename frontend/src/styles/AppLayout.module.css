@@ -1,0 +1,74 @@
+/* Estilos do layout das telas internas */
+
+/* Faixa da barra superior; o respiro lateral vem do container */
+.header {
+    padding: 14px 0;
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* Logo, menu e ações lado a lado */
+.headerInner {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.nav {
+    display: flex;
+    gap: 4px;
+}
+
+/* Link do menu, usado na barra superior e na barra de abas */
+.link {
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Destaque da tela atual, usado junto com .link */
+.active {
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+}
+
+/* margin-left: auto empurra Perfil e Sair para a direita */
+.actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* A barra de abas só aparece no celular */
+.tabBar {
+    display: none;
+}
+
+/* Até 768px: o menu de cima some e a barra de abas aparece fixa embaixo */
+@media (max-width: 768px) {
+    .nav,
+    .actions {
+        display: none;
+    }
+
+    .tabBar {
+        display: flex;
+        justify-content: space-around;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 8px;
+        background-color: var(--color-surface);
+        border-top: 1px solid var(--color-border);
+    }
+
+    /* Espaço no fim da página para a barra de abas não cobrir o conteúdo */
+    .main {
+        padding-bottom: 72px;
+    }
+}

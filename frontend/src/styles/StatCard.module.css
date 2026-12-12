@@ -1,0 +1,75 @@
+/* Estilos do componente StatCard (CSS Module: as classes só valem neste componente) */
+
+/* Cartão com o rótulo em cima e o valor embaixo */
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.label {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-micro);
+    font-weight: 600;
+}
+
+/* Número e palavra alinhados pela base do texto, para a palavra pequena não parecer flutuando */
+.value {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+}
+
+/* Número em destaque */
+.number {
+    font-family: var(--font-display);
+    font-size: var(--font-size-h2);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.unit {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-micro);
+}
+
+/* Celular: rótulo e palavra à esquerda, número grande à direita */
+@media (max-width: 560px) {
+    /* O mapa das áreas: o número ocupa as duas linhas da direita */
+    .card {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas: 'label number' 'unit number';
+        align-items: center;
+        column-gap: 16px;
+        row-gap: 4px;
+    }
+
+    /* Some do layout, e o número e a palavra passam a ser posicionados direto pelo grid do cartão */
+    .value {
+        display: contents;
+    }
+
+    .label {
+        grid-area: label;
+        color: var(--color-text);
+        font-size: var(--font-size-label);
+    }
+
+    .unit {
+        grid-area: unit;
+    }
+
+    .number {
+        grid-area: number;
+        font-size: var(--font-size-h1-form);
+    }
+}
