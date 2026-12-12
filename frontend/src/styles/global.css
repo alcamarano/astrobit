@@ -19,6 +19,11 @@
   --color-on-accent: #1a1530;
   --color-danger: #b42318;
   --color-dot-off: #e6e5f3;
+  --color-text-subtle: #6e6c88;
+  --color-input-bg: #fafafe;
+
+  /* Fundo escurecido atrás dos modais */
+  --color-space-bg: #1b1747;
 
   /* Fontes */
   --font-body: 'Inter', sans-serif;
@@ -32,12 +37,25 @@
   --font-size-body-sm: 15px;
   --font-size-body: 16px;
   --font-size-body-lg: 17px;
+  --font-size-lead: 19px;
   --font-size-h3: 22px;
+  --font-size-h3-card: 24px;
+  --font-size-h1-form: 32px;
   --font-size-h2: 40px;
+  --font-size-display: 64px;
 
   /* Cantos arredondados */
   --radius-sm: 10px;
+  --radius-md: 14px;
   --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Layout: largura máxima, respiro lateral e espaço entre as seções */
+  /* clamp(mínimo, ideal, máximo): cresce com a tela, dentro dos limites */
+  --content-max-width: 1500px;
+  --container-padding: clamp(20px, 7.2vw - 15px, 72px);
+  --section-gap: clamp(96px, 11.7vw + 40px, 180px);
 }
 
 /* Tema escuro: ativado com data-theme="dark" na tag <html> */
@@ -56,6 +74,11 @@
   --color-accent-strong: #ffd27a;
   --color-accent-soft: #3a2a0e;
   --color-dot-off: #23264a;
+  --color-text-subtle: #7f7da6;
+  --color-input-bg: #0f1126;
+
+  /* Fundo escurecido atrás dos modais no tema escuro */
+  --color-space-bg: #1a1c3d;
 }
 
 /* box-sizing: border-box faz a largura incluir padding e borda */
@@ -67,9 +90,18 @@
 
 /* Base da página: fundo, cor e fonte vindas das variáveis do tema */
 body {
-    margin: 0;
-    background-color: var(--color-bg);
-    color: var(--color-text);
-    font: var(--font-body);
-    font-size: var(--font-size-body);
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+}
+
+/* Container: limita a largura do conteúdo e centraliza na tela */
+/* Usado por dentro de cada faixa, que continua ocupando a tela toda */
+.container {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+    padding: 0 var(--container-padding);
 }
