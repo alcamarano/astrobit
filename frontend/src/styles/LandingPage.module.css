@@ -1,0 +1,498 @@
+/* Estilos da página de apresentação (Landing) */
+
+/* Cabeçalho */
+
+/* Faixa do cabeçalho; o respiro lateral vem do container */
+.header {
+    padding: 20px 0;
+}
+
+/* Logo à esquerda e botões à direita */
+.headerInner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+}
+
+/* Conteúdo principal: o gap define o espaço padrão entre todas as seções */
+.main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+    padding-bottom: var(--section-gap);
+}
+
+/* Hero */
+
+.hero {
+    padding-top: 56px;
+}
+
+/* Duas colunas: a chamada (até 600px) e a prévia (entre 400px e 480px) */
+.heroInner {
+    display: grid;
+    grid-template-columns: minmax(0, 600px) minmax(400px, 480px);
+    justify-content: space-between;
+    align-items: center;
+    gap: 56px;
+}
+
+/* Coluna da chamada; flex-start impede a etiqueta de esticar até a largura toda */
+.intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+/* Etiqueta "Tarefas · Hábitos · Rotina" */
+.tag {
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-caption);
+    font-weight: 700;
+}
+
+/* Título principal; o clamp faz ele crescer com a tela, de 40px a 64px */
+.title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(var(--font-size-h2), 3.3vw + 24px, var(--font-size-display));
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+
+.lead {
+    margin: 0;
+    max-width: 480px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-lead);
+    line-height: 1.55;
+}
+
+.heroActions {
+    display: flex;
+    gap: 12px;
+    padding-top: 8px;
+}
+
+/* Prévia do app */
+
+/* Cartão da prévia, com a sombra do Figma */
+.preview {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    width: 100%;
+    max-width: 480px;
+    padding: 28px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 1px 2px rgba(21, 19, 43, 0.05), 0 16px 40px rgba(75, 63, 209, 0.1);
+}
+
+/* "Hoje" à esquerda e o contador à direita, alinhados pela base do texto */
+.previewTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.previewTitle {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-h3-card);
+    font-weight: 700;
+}
+
+.previewCount {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-micro);
+}
+
+.previewTasks {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Linha divisória: zera o estilo padrão do hr e deixa só 1px */
+.divider {
+    width: 100%;
+    margin: 0;
+    border: none;
+    border-top: 1px solid var(--color-border);
+}
+
+.previewHabits {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Linha de hábito: nome, 7 Bits e a sequência lado a lado */
+.habitRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* flex: 1 ocupa o espaço que sobra e empurra os dias para a direita */
+.habitsLabel {
+    flex: 1;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-micro);
+    font-weight: 600;
+}
+
+/* Mesma largura do Bit, para cada letra ficar em cima do seu quadrado */
+.dayLabel {
+    width: 20px;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-micro);
+    font-weight: 600;
+}
+
+/* Coluna "7 dias", com largura fixa para alinhar todas as linhas */
+.streak {
+    width: 52px;
+    text-align: right;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-micro);
+}
+
+.habitName {
+    flex: 1;
+    font-size: var(--font-size-label);
+    font-weight: 500;
+}
+
+/* Recursos */
+
+.featuresInner {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.sectionHeading {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Título das seções; também usado em "Como funciona" e na chamada final; vai de 32px a 40px */
+.sectionTitle {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(var(--font-size-h1-form), 1.1vw + 27px, var(--font-size-h2));
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.sectionSubtitle {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-lg);
+    line-height: 1.55;
+}
+
+/* Cards com quebra de linha: quando cabem só 2 por linha, o terceiro desce */
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* Cada card começa com 280px; o max-width impede o card sozinho de esticar mais que metade da linha */
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    flex: 1 1 280px;
+    max-width: calc(50% - 10px);
+}
+
+/* Ícone à esquerda e etiqueta "Em breve" à direita */
+.cardTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Quadrado do ícone, centralizando o desenho nos dois sentidos */
+.iconBox {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    background-color: var(--color-accent-soft);
+    border-radius: var(--radius-md);
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.soon {
+    padding: 5px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-micro);
+}
+
+/* Título e texto dos cards; também usados nos passos */
+.cardTitle {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-h3);
+    line-height: 1.25;
+}
+
+.cardText {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-sm);
+    line-height: 1.5;
+}
+
+/* Como funciona */
+
+/* Faixa branca de ponta a ponta, com espaço interno */
+.howItWorks {
+    padding: 88px 0;
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.howItWorksInner {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+/* Lista dos passos em 3 colunas; zera o número e o recuo padrão do ol */
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.stepText {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Quadrado do número; flex-shrink: 0 impede ele de ser espremido no celular */
+.stepNumber {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* Chamada final: tudo centralizado */
+.finalCta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    text-align: center;
+}
+
+.finalBits {
+    display: flex;
+    gap: 8px;
+}
+
+/* Rodapé */
+
+.footer {
+    padding: 28px 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.copyright {
+    margin: 0;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
+}
+
+/* Até 1100px: o hero empilha e os títulos, os cards e os passos ficam centralizados */
+@media (max-width: 1100px) {
+    .heroInner {
+        grid-template-columns: 1fr;
+        justify-items: center;
+    }
+
+    .intro {
+        align-items: center;
+        max-width: 600px;
+        text-align: center;
+    }
+
+    .heroActions {
+        justify-content: center;
+    }
+
+    .sectionHeading,
+    .sectionTitle {
+        text-align: center;
+    }
+
+    /* Centraliza o card que sobra sozinho na linha */
+    .cards {
+        justify-content: center;
+    }
+
+    /* Uma coluna só, com a largura do passo mais largo, centralizada na tela */
+    .steps {
+        grid-template-columns: auto;
+        justify-content: center;
+    }
+}
+
+/* Até 640px: só cabe um card por linha, então o limite de metade da linha sai */
+@media (max-width: 640px) {
+    .card {
+        max-width: none;
+    }
+}
+
+/* Até 560px: ajustes de celular, com os valores do Figma */
+@media (max-width: 560px) {
+    .header {
+        padding: 14px 0;
+    }
+
+    .actions {
+        gap: 8px;
+    }
+
+    /* Duas classes para ganhar do display do componente Button */
+    .actions .loginButton {
+        display: none;
+    }
+
+    .hero {
+        padding-top: 28px;
+    }
+
+    .heroInner {
+        gap: 20px;
+    }
+
+    .intro {
+        gap: 20px;
+    }
+
+    .title {
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    .lead {
+        font-size: var(--font-size-body-lg);
+    }
+
+    /* Botões empilhados e com a largura toda */
+    .heroActions {
+        flex-direction: column;
+        align-self: stretch;
+        padding-top: 4px;
+    }
+
+    .preview {
+        max-width: none;
+        padding: 22px 20px;
+        gap: 18px;
+    }
+
+    .previewTasks {
+        gap: 12px;
+    }
+
+    .habitRow {
+        gap: 6px;
+    }
+
+    /* As letras dos dias e a sequência não cabem na prévia do celular */
+    .dayLabel,
+    .streak {
+        display: none;
+    }
+
+    .featuresInner {
+        gap: 20px;
+    }
+
+    .sectionTitle {
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .howItWorks {
+        padding: 48px 0;
+    }
+
+    .howItWorksInner {
+        gap: 24px;
+    }
+
+    /* Número ao lado do texto, como no Figma de celular */
+    .step {
+        flex-direction: row;
+        gap: 16px;
+    }
+
+    .stepText {
+        gap: 4px;
+    }
+}
