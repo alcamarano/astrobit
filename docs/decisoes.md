@@ -19,6 +19,7 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 | Front-end | [Pastas organizadas por papel](#pastas-organizadas-por-papel) |
 | Front-end | [Variáveis CSS com os nomes do Figma](#variáveis-css-com-os-nomes-do-figma) |
 | Front-end | [Fontes pelo Google Fonts](#fontes-pelo-google-fonts) |
+| Front-end | [Datas como texto AAAA-MM-DD](#datas-como-texto-aaaa-mm-dd) |
 | Back-end | [Java e Spring Boot](#java-e-spring-boot) |
 | Back-end | [Oracle JDK 25](#oracle-jdk-25) |
 | Back-end | [Configuração do projeto no Spring Initializr](#configuração-do-projeto-no-spring-initializr) |
@@ -120,9 +121,9 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 
 ### Pastas organizadas por papel
 
-- **Escolha:** `src/` dividida em `components/`, `pages/`, `services/`, `contexts/`, `types/` e `styles/`.
+- **Escolha:** `src/` dividida em `assets/`, `components/`, `pages/`, `services/`, `contexts/`, `types/` e `styles/`.
 - **Alternativa:** organizar por funcionalidade (uma pasta para tarefas, outra para hábitos).
-- **Por quê:** segue a mesma lógica das camadas do back-end, e o projeto é pequeno o bastante para a divisão por papel não ficar confusa. Cada componente tem o seu CSS Module ao lado (`Bit.tsx` e `Bit.module.css`).
+- **Por quê:** segue a mesma lógica das camadas do back-end, e o projeto é pequeno o bastante para a divisão por papel não ficar confusa. Os CSS Modules ficam todos em `styles/`, com o mesmo nome do componente ou da tela (`Bit.tsx` e `styles/Bit.module.css`).
 
 ### Variáveis CSS com os nomes do Figma
 
@@ -134,6 +135,12 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 - **Escolha:** Inter, Space Grotesk e Space Mono carregadas pelo Google Fonts, só com os pesos usados no Figma.
 - **Alternativa:** baixar os arquivos das fontes para dentro do projeto.
 - **Por quê:** é a forma mais simples de começar, e carregar só os pesos usados deixa a página mais leve. O `preconnect` abre a conexão com o Google mais cedo, para a fonte aparecer mais rápido.
+
+### Datas como texto AAAA-MM-DD
+
+- **Escolha:** as datas das tarefas ficam como texto `'AAAA-MM-DD'`, comparadas direto com `<` e `===`, e só viram `DD/MM/AAAA` na hora de mostrar.
+- **Alternativa:** converter para `Date` com `new Date('AAAA-MM-DD')`.
+- **Por quê:** o `new Date` lê esse formato como meia-noite em UTC, e no Brasil (UTC-3) a data volta como o dia anterior. Em texto não existe fuso, e a ordem dos caracteres já é a ordem das datas. É o mesmo formato que a API usa.
 
 ## Back-end
 

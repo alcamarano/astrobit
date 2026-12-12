@@ -92,21 +92,37 @@ index.html  →  <div id="root">
                        └─ App e os demais componentes
 ```
 
+### Rotas
+
+As rotas usam o **React Router**. O `BrowserRouter` fica no `main.tsx`, e cada tela vira um `Route` no `App`.
+
+```
+App
+  ├─ Landing, Login e Cadastro   → telas públicas, com cabeçalho próprio
+  ├─ AppLayout                   → cabeçalho e menu das telas internas
+  │    └─ <Outlet />             → Início, Tarefas, Hábitos ou Perfil
+  └─ path="*"                    → página 404
+```
+
+O `AppLayout` desenha o menu uma vez só, e o `<Outlet />` troca apenas o conteúdo do meio. No desktop o menu fica na barra superior; no celular, numa barra de abas fixa embaixo.
+
 ### Pastas
 
 ```
 src/
-  components/   → peças reutilizáveis (ex.: Bit)
-  pages/        → uma por tela
+  assets/       → ícones e logo em SVG
+  components/   → peças reutilizáveis (ex.: Button, Bit, TaskItem)
+  pages/        → uma por tela, com o sufixo Page
   services/     → comunicação com a API
   contexts/     → dados compartilhados entre telas (usuário logado, tema)
   types/        → formato dos dados da API
-  styles/       → CSS global e variáveis
+  styles/       → CSS global e os CSS Modules dos componentes e das telas
 ```
 
 Cada pasta passa a existir quando o primeiro arquivo entra nela.
 
 ### Estilos
 
-- **`styles/global.css`**: as variáveis de cor, fonte, tamanho de texto e cantos, com os mesmos nomes do Figma. O tema escuro é um bloco `[data-theme='dark']` que troca só as cores.
-- **CSS Modules**: cada componente tem o seu arquivo `.module.css` ao lado (ex.: `Bit.module.css`), e as classes dele só valem naquele componente.
+- **`styles/global.css`**: as variáveis de cor, fonte, tamanho de texto, cantos e layout, com os mesmos nomes do Figma. O tema escuro é um bloco `[data-theme='dark']` que troca só as cores.
+- **Classe `.container`**: limita o conteúdo a 1500px de largura e centraliza na tela. O respiro lateral cresce com a tela usando `clamp()`.
+- **CSS Modules**: cada componente e cada tela têm o seu arquivo `.module.css` na pasta `styles/` (ex.: `styles/Bit.module.css`), e as classes dele só valem ali.
