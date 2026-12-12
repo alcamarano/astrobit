@@ -1,0 +1,44 @@
+/* Estilos do componente Field (CSS Module: as classes só valem neste componente) */
+
+/* Caixa do campo: label, input e dica um embaixo do outro */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Texto acima do campo */
+.label {
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+/* Campo de digitação; a fonte precisa ser definida porque o input não herda a da página */
+.input {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-input-bg);
+    font-family: var(--font-body);
+    font-size: var(--font-size-body-sm);
+    color: var(--color-text);
+}
+
+/* Texto de exemplo, mais claro que o texto digitado */
+.input::placeholder {
+    color: var(--color-text-subtle);
+}
+
+/* Contorno roxo quando o campo está selecionado, para quem navega pelo teclado também ver onde está */
+.input:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+/* Dica embaixo do campo, como "Mínimo de 8 caracteres." */
+.hint {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
+}
