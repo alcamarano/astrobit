@@ -1,13 +1,30 @@
-import Bit from './components/Bit'
-import { useState } from 'react'
+import { Routes, Route } from 'react-router'
+import LandingPage from './pages/LandingPage'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import HomePage from './pages/HomePage'
+import TasksPage from './pages/TasksPage'
+import HabitsPage from './pages/HabitsPage'
+import ProfilePage from './pages/ProfilePage'
+import NotFoundPage from './pages/NotFoundPage'
+import AppLayout from './components/AppLayout'
 
 function App() {
-  const [checked, setChecked] = useState(false)
   return (
-    <>
-      <h1>AstroBit</h1>
-      <Bit checked={checked} onClick={() => setChecked(!checked)} />
-    </>
+    <Routes>
+      <Route path="/" element={<LandingPage />}/>
+      <Route path="/login" element={<LoginPage />}/>
+      <Route path="/register" element={<RegisterPage />}/>
+
+      <Route element={<AppLayout />}>
+        <Route path="/home" element={<HomePage />}/>
+        <Route path="/tasks" element={<TasksPage />}/>
+        <Route path="/habits" element={<HabitsPage />}/>
+        <Route path="/profile" element={<ProfilePage />}/>
+      </Route>
+
+      <Route path="*" element={<NotFoundPage />}/>
+    </Routes>
   )
 }
 
