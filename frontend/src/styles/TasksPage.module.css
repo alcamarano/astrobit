@@ -1,0 +1,338 @@
+/* Coluna principal: cabeçalho, barra de filtros e lista */
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 40px 0 64px;
+}
+
+/* Cabeçalho: título e contagem à esquerda, botão "Nova tarefa" à direita */
+.pageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* "Tarefas": cresce com a tela, entre o h1-form e o h2 */
+.title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(var(--font-size-h1-form), 1.1vw + 27px, var(--font-size-h2));
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+/* Contagem de pendentes, atrasadas e concluídas */
+.subtitle {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-sm);
+    line-height: 1.5;
+}
+
+/* Caixa em volta dos botões do filtro de status */
+.filters {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+/* Cada botão do filtro de status, sem fundo quando não está ativo */
+.filter {
+    padding: 8px 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Filtro escolhido, com fundo roxo claro */
+.active {
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+}
+
+/* Barra com o filtro de status à esquerda e o de período à direita */
+/* flex-wrap deixa o período descer para a linha de baixo quando não couber */
+.filterBar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+/* Select do período e, no dia específico, o calendário ao lado */
+.period {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Label que funciona como a caixa do select: texto "Período:" e o select dentro */
+/* padding-right afasta a seta do select da borda */
+.select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 14px;
+    padding-right: 8px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+}
+
+.selectLabel {
+    color: var(--color-text-muted);
+}
+
+/* Select sem borda e sem fundo, porque a caixa já é o label em volta */
+.selectInput {
+    padding: 10px 12px 10px 0;
+    border: none;
+    background-color: transparent;
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Calendário do dia específico, com a mesma altura da caixa do select */
+.dateInput {
+    padding: 9px 12px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+}
+
+/* Blocos da lista, um embaixo do outro */
+.groups {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Cada bloco: título e a caixa com as tarefas */
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* baseline alinha a contagem pela base do texto do nome, mesmo com tamanhos diferentes */
+.groupTitle {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0;
+}
+
+/* Nome do bloco: data, "Atrasadas", "Pendentes" ou "Concluídas" */
+.groupName {
+    font-size: var(--font-size-label);
+    font-weight: 600;
+}
+
+/* "· 3 tarefas" em fonte mono */
+.groupCount {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-micro);
+    font-weight: 400;
+}
+
+/* Caixa com as tarefas do bloco, sem as bolinhas padrão da lista */
+.list {
+    margin: 0;
+    padding: 4px 24px;
+    list-style: none;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+/* Linha de tarefa: TaskItem, data (só nas atrasadas) e os botões de editar e excluir */
+.row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* A última tarefa do bloco fica sem a linha divisória */
+.row:last-child {
+    border-bottom: none;
+}
+
+/* flex: 1 faz a tarefa ocupar o espaço que sobra e empurra os botões para a direita */
+.task {
+    flex: 1;
+}
+
+/* Botões quadrados de editar e excluir */
+.iconButton {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.iconButton:hover {
+    background-color: var(--color-bg);
+}
+
+/* Data da tarefa no bloco Atrasadas */
+.date {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-micro);
+}
+
+/* Vem depois do .date para ganhar dele e deixar a data vermelha */
+.lateText {
+    color: var(--color-danger);
+}
+
+/* Bloco de quando não há tarefas: ícone, título, texto e, às vezes, o botão */
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 48px 24px;
+    text-align: center;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+/* Círculo roxo claro em volta do ícone de lista */
+.emptyIcon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+}
+
+.emptyTitle {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-h3);
+    line-height: 1.25;
+}
+
+/* max-width quebra o texto em linhas curtas, mais fáceis de ler */
+.emptyText {
+    margin: 0;
+    max-width: 380px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-sm);
+    line-height: 1.5;
+}
+
+/* Tablet: filtro de status e período um embaixo do outro, centralizados */
+@media (max-width: 768px) {
+    .filterBar {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .period {
+        justify-content: center;
+    }
+}
+
+/* Celular: menos respiro, botão "Nova tarefa" só com o + e sem a lixeira nas linhas */
+@media (max-width: 560px) {
+    .page {
+        gap: 20px;
+        padding: 24px 0 32px;
+    }
+
+    /* Duas classes para ganhar dos tamanhos do Button */
+    .pageHeader .newButton {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        font-size: 24px;
+    }
+
+    /* Esconde o texto na tela, mas o leitor de tela ainda lê "Nova tarefa" */
+    .newButtonText {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .filter {
+        padding: 8px 10px;
+    }
+
+    .list {
+        padding: 4px 16px;
+    }
+
+    /* No celular a exclusão vai ficar dentro do modal de editar */
+    .deleteButton {
+        display: none;
+    }
+}
+
+/* Celular pequeno: filtros ocupam a largura toda e o calendário desce para baixo do select */
+@media (max-width: 440px) {
+    .filterBar {
+        align-items: stretch;
+    }
+
+    .filters {
+        justify-content: space-between;
+    }
+
+    .period {
+        flex-direction: column;
+    }
+
+    /* O select ocupa o espaço que sobra na caixa, deixando a seta no canto direito */
+    .selectInput {
+        flex: 1;
+    }
+}
