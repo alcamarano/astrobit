@@ -5,12 +5,17 @@
     width: 20px;
     height: 20px;
     background-color: var(--color-dot-off);
-    border-radius: 6px;
-    cursor: pointer;
+    border-radius: 5px;
 }
 
 /* Dia marcado: só troca o fundo pela cor de destaque */
 /* Usada junto com .bit, que continua dando o tamanho e os cantos */
 .checked {
     background-color: var(--color-accent);
+}
+
+/* Folga: dia fora da programação, sem fundo e com borda tracejada */
+.rest {
+    background-color: transparent;
+    border: 1.5px dashed var(--color-dot-off);
 }

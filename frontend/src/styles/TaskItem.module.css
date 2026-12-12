@@ -1,0 +1,21 @@
+.item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.checkbox {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-primary);
+}
+
+.title {
+    font-size: var(--font-size-body-sm);
+    color: var(--color-text);
+}
+
+.done {
+    color: var(--color-text-muted);
+}

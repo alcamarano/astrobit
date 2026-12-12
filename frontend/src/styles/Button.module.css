@@ -1,0 +1,56 @@
+/* Estilos do componente Button (CSS Module: as classes só valem neste componente) */
+
+/* Base de todos os botões; text-decoration e text-align valem para quando o botão é um link */
+.button {
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: none;
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+    font-weight: 600;
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+}
+
+/* Estilos: cada um troca só as cores */
+
+/* Primário: a ação principal da tela */
+.primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+/* Secundário: fundo transparente com borda, para ações de menos destaque */
+.secondary {
+    background-color: transparent;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+
+/* Destaque: amarelo, para chamar atenção */
+.accent {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
+/* Perigo: ações que apagam algo */
+.danger {
+    background-color: var(--color-danger);
+    color: var(--color-on-primary);
+}
+
+/* Tamanhos: cada um troca só o espaço interno */
+
+.large {
+    padding: 16px 24px;
+}
+
+.medium {
+    padding: 12px 18px;
+}
+
+/* Ocupa a largura toda do pai, como nos formulários de login e cadastro */
+.fullWidth {
+    width: 100%;
+}
