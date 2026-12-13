@@ -8,6 +8,19 @@
     border-radius: 5px;
 }
 
+/* Bit clicável: tira o visual padrão do botão e mostra a mãozinha */
+.button {
+    padding: 0;
+    border: none;
+    cursor: pointer;
+}
+
+/* Contorno ao navegar pelo teclado, para saber qual dia está selecionado */
+.button:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+}
+
 /* Dia marcado: só troca o fundo pela cor de destaque */
 /* Usada junto com .bit, que continua dando o tamanho e os cantos */
 .checked {

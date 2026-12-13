@@ -54,3 +54,8 @@
 .fullWidth {
     width: 100%;
 }
+
+/* Botão desativado: sem a mãozinha, já que o clique não faz nada (ex.: "Hoje é folga") */
+.button:disabled {
+    cursor: default;
+}
