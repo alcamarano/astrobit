@@ -1,0 +1,251 @@
+/* Coluna principal: cabeçalho, semana e cards */
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 40px 0 64px;
+}
+
+/* Cabeçalho: título e resumo à esquerda, botão "Novo hábito" à direita */
+.pageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* "Hábitos": cresce com a tela, entre o h1-form e o h2 */
+.title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(var(--font-size-h1-form), 1.1vw + 27px, var(--font-size-h2));
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+/* Resumo de hoje: marcados e de folga */
+.subtitle {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-sm);
+    line-height: 1.5;
+}
+
+/* Setas e texto da semana, lado a lado */
+.weekNav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Texto da semana em fonte mono, como "7 dez 2026 – 13 dez 2026" */
+.weekLabel {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-caption);
+    font-weight: 700;
+}
+
+/* Cards em duas colunas com a mesma largura */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+/* Caixa de cada hábito: topo, semana e botão de hoje, um embaixo do outro */
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 24px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+/* Topo do card: informações à esquerda e botão de editar à direita */
+.cardTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Nome, sequência e dias programados */
+.cardInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cardTitle {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-h3);
+    line-height: 1.25;
+}
+
+/* Sequência e dias programados em fonte mono, apagados */
+.streak,
+.days {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-micro);
+}
+
+/* Ícone de fogo ao lado do texto da sequência */
+.streak {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* O fogo tem cor própria; o ícone usa currentColor, então pega esta cor */
+.streak svg {
+    color: var(--color-accent-strong);
+}
+
+/* Botões quadrados das setas e de editar */
+.iconButton {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.iconButton:hover {
+    background-color: var(--color-bg);
+}
+
+/* Seta desativada: apagada e sem efeito de hover */
+.iconButton:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.iconButton:disabled:hover {
+    background-color: transparent;
+}
+
+/* Os 7 dias espalhados pela largura do card */
+.week {
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Cada dia: letra em cima e Bit embaixo */
+.day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.dayLabel {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-micro);
+    font-weight: 600;
+}
+
+/* Letra do dia de hoje com a cor normal do texto, para se destacar das outras */
+.today {
+    color: var(--color-text);
+}
+
+/* Bloco de quando não há hábitos: ícone, título, texto e botão */
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 48px 24px;
+    text-align: center;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+/* Círculo em volta do ícone de calendário */
+.emptyIcon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+}
+
+.emptyTitle {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-h3);
+    line-height: 1.25;
+}
+
+/* max-width quebra o texto em linhas curtas, mais fáceis de ler */
+.emptyText {
+    margin: 0;
+    max-width: 380px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-sm);
+    line-height: 1.5;
+}
+
+/* Tablet: cards um embaixo do outro */
+@media (max-width: 768px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Celular: menos respiro, botão "Novo hábito" só com o + e setas nas pontas */
+@media (max-width: 560px) {
+    .page {
+        gap: 20px;
+        padding: 24px 0 32px;
+    }
+
+    /* Duas classes para ganhar dos tamanhos do Button */
+    .pageHeader .newButton {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        font-size: 24px;
+    }
+
+    /* Esconde o texto na tela, mas o leitor de tela ainda lê "Novo hábito" */
+    .newButtonText {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .weekNav {
+        justify-content: space-between;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
