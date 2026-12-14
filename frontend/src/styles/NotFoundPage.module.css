@@ -1,0 +1,85 @@
+/* A página ocupa a altura toda da tela: cabeçalho em cima e conteúdo no meio do que sobra */
+.page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Mesmo respiro do cabeçalho do login e do cadastro */
+.header {
+    padding: 23px 0;
+}
+
+/* flex: 1 ocupa o espaço que sobra; o conteúdo fica centralizado nele */
+.main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding-top: 24px;
+    padding-bottom: 96px;
+    text-align: center;
+}
+
+/* "404" grande, na cor principal */
+.code {
+    margin: 0;
+    color: var(--color-primary);
+    font-family: var(--font-display);
+    font-size: var(--font-size-display);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+
+/* Etiqueta em formato de pílula, como a do hero da landing */
+.tag {
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-caption);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/* Título: cresce com a tela, entre o h1-form e o h2 */
+.title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(var(--font-size-h1-form), 1.1vw + 27px, var(--font-size-h2));
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+/* max-width quebra o texto em linhas curtas, mais fáceis de ler */
+.text {
+    max-width: 480px;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-lg);
+    line-height: 1.55;
+}
+
+/* O Figma tem 8px a mais de espaço antes do botão */
+.button {
+    margin-top: 8px;
+}
+
+/* Celular: cabeçalho mais baixo, menos respiro embaixo e botão na largura toda */
+@media (max-width: 560px) {
+    .header {
+        padding: 15px 0;
+    }
+
+    .main {
+        padding-bottom: 80px;
+    }
+
+    .button {
+        width: 100%;
+    }
+}
