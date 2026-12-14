@@ -21,6 +21,8 @@
   --color-dot-off: #e6e5f3;
   --color-text-subtle: #6e6c88;
   --color-input-bg: #fafafe;
+  --color-focus: #4b3fd1;
+  --color-focus-ring: rgba(75, 63, 209, 0.22);
 
   /* Fundo escurecido atrás dos modais */
   --color-space-bg: #1b1747;
@@ -76,6 +78,8 @@
   --color-dot-off: #23264a;
   --color-text-subtle: #7f7da6;
   --color-input-bg: #0f1126;
+  --color-focus: #a99cff;
+  --color-focus-ring: rgba(169, 156, 255, 0.3);
 
   /* Fundo escurecido atrás dos modais no tema escuro */
   --color-space-bg: #1a1c3d;
@@ -103,5 +107,5 @@ body {
   width: 100%;
   max-width: var(--content-max-width);
   margin: 0 auto;
-    padding: 0 var(--container-padding);
+  padding: 0 var(--container-padding);
 }
