@@ -1,0 +1,232 @@
+/* Coluna principal: título, card do usuário, colunas e sair */
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 40px 0 64px;
+}
+
+/* "Perfil": cresce com a tela, entre o h1-form e o h2 */
+.title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(var(--font-size-h1-form), 1.1vw + 27px, var(--font-size-h2));
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+/* Card do usuário: avatar, nome e e-mail, e o botão de editar à direita */
+.user {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 28px 24px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+/* Círculo em volta do ícone de pessoa */
+.avatar {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+}
+
+/* flex: 1 faz o nome ocupar o espaço que sobra e empurra o botão para a direita */
+.userInfo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.userName {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-h3-card);
+    line-height: 1.2;
+}
+
+.userEmail {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-sm);
+    line-height: 1.5;
+}
+
+/* Dados da conta e Sua jornada lado a lado */
+.columns {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+/* Caixa de cada coluna */
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 24px 24px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+/* Dados da conta: o espaço vem do padding das linhas, e embaixo sobra menos respiro */
+.account {
+    gap: 0;
+    padding-bottom: 8px;
+}
+
+.panelTitle {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-h3);
+    line-height: 1.25;
+}
+
+.details {
+    margin: 0;
+}
+
+/* Cada linha: nome à esquerda e valor à direita, com a linha divisória embaixo */
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* A última linha fica sem a divisória */
+.row:last-child {
+    border-bottom: none;
+}
+
+.label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-sm);
+    line-height: 1.5;
+}
+
+/* O dd vem com margem à esquerda do navegador; margin: 0 tira */
+.value {
+    margin: 0;
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Os três números lado a lado, sem as bolinhas da lista */
+.numbers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Caixinha de cada número, com o fundo da página */
+.number {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    background-color: var(--color-bg);
+    border-radius: var(--radius-sm);
+}
+
+.numberValue {
+    color: var(--color-primary);
+    font-family: var(--font-display);
+    font-size: var(--font-size-h1-form);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+.numberLabel {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-micro);
+    line-height: 1.4;
+}
+
+/* "Sair da conta": botão com cara de link, sem fundo e sem borda */
+.logout {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout:hover {
+    color: var(--color-text);
+}
+
+/* Tablet: as duas colunas ficam uma embaixo da outra */
+@media (max-width: 768px) {
+    .columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Celular: card do usuário centralizado, dados empilhados e um número por linha */
+@media (max-width: 560px) {
+    .page {
+        gap: 20px;
+        padding: 24px 0 32px;
+    }
+
+    .user {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+
+    /* Duas classes para ganhar da largura do Button */
+    .user .editButton {
+        width: 100%;
+    }
+
+    /* Nome em cima e valor embaixo */
+    .row {
+        flex-direction: column;
+    }
+
+    .numbers {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    /* Número à esquerda e texto à direita */
+    .number {
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 16px;
+    }
+
+    /* Largura fixa para os textos começarem na mesma linha */
+    .numberValue {
+        width: 48px;
+        font-size: var(--font-size-h3-card);
+    }
+}
