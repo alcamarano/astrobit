@@ -4,6 +4,10 @@ import TaskItem from '../components/TaskItem'
 import EditIcon from '../components/EditIcon'
 import TrashIcon from '../components/TrashIcon'
 import ListIcon from '../components/ListIcon'
+import Modal from '../components/Modal'
+import TaskForm from '../components/TaskForm'
+import DeleteConfirm from '../components/DeleteConfirm'
+import type { TaskFormValues } from '../components/TaskForm'
 import styles from '../styles/TasksPage.module.css'
 
 /**
@@ -46,12 +50,12 @@ function plural(count: number, singular: string, pluralWord: string) {
 // Dados falsos até a Fase 10, quando as tarefas vêm da API
 // As datas são relativas a hoje para a lista sempre ter tarefas atrasadas, de hoje e futuras
 const initialTasks = [
-  { id: 1, title: 'Pagar a conta de luz', completed: false, dueDate: daysFromToday(-2) },
-  { id: 2, title: 'Responder e-mails', completed: true, dueDate: daysFromToday(0) },
-  { id: 3, title: 'Estudar por 1 hora', completed: true, dueDate: daysFromToday(0) },
-  { id: 4, title: 'Comprar frutas', completed: false, dueDate: daysFromToday(0) },
-  { id: 5, title: 'Atualizar o currículo', completed: false, dueDate: daysFromToday(1) },
-  { id: 6, title: 'Revisar a Fase 2 do guia', completed: false, dueDate: daysFromToday(2) },
+  { id: 1, title: 'Pagar a conta de luz', description: 'Vence no dia 10', completed: false, dueDate: daysFromToday(-2) },
+  { id: 2, title: 'Responder e-mails', description: '', completed: true, dueDate: daysFromToday(0) },
+  { id: 3, title: 'Estudar por 1 hora', description: '', completed: true, dueDate: daysFromToday(0) },
+  { id: 4, title: 'Comprar frutas', description: '', completed: false, dueDate: daysFromToday(0) },
+  { id: 5, title: 'Atualizar o currículo', description: '', completed: false, dueDate: daysFromToday(1) },
+  { id: 6, title: 'Revisar a Fase 2 do guia', description: '', completed: false, dueDate: daysFromToday(2) },
 ]
 
 // Filtro de status: todas, pendentes, atrasadas ou concluídas
@@ -59,6 +63,9 @@ type Filter = 'all' | 'pending' | 'late' | 'done'
 
 // Filtro de período: todas as datas, esta semana ou um dia específico
 type Period = 'all' | 'week' | 'day'
+
+// Qual modal está aberto: criar, editar ou apagar; null quando nenhum
+type TaskModal = 'new' | 'edit' | 'delete' | null
 
 // Botões do filtro de status, na ordem em que aparecem
 const filters: { value: Filter, label: string }[] = [
@@ -90,6 +97,12 @@ function TasksPage() {
   const [filter, setFilter] = useState<Filter>('all')
   const [period, setPeriod] = useState<Period>('all')
   const [selectedDay, setSelectedDay] = useState(today)
+  const [modal, setModal] = useState<TaskModal>(null)
+  // Tarefa que está sendo editada ou apagada; guarda só o id
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+
+  // A tarefa completa é buscada pelo id, então sempre está com os dados mais recentes
+  const selectedTask = tasks.find((task) => task.id === selectedId)
 
   // getDay começa no domingo (0); a conta faz a segunda virar 0 e o domingo virar 6
   const todayIndex = (new Date().getDay() + 6) % 7
@@ -172,6 +185,22 @@ function TasksPage() {
   const groups = period === 'day' ? statusGroups : dateGroups
 
   /**
+   * Fecha qualquer modal aberto
+   */
+  function closeModal() {
+    setModal(null)
+  }
+
+  /**
+   * Abre o modal de editar ou de apagar para uma tarefa
+   * Guarda o id primeiro, para o modal saber de qual tarefa se trata
+   */
+  function openTaskModal(type: 'edit' | 'delete', id: number) {
+    setSelectedId(id)
+    setModal(type)
+  }
+
+  /**
    * Marca ou desmarca uma tarefa
    * Cria um array novo, trocando só a tarefa clicada
    */
@@ -180,11 +209,31 @@ function TasksPage() {
   }
 
   /**
-   * Exclui uma tarefa
-   * Cria um array novo com todas as tarefas, menos a clicada
+   * Cria uma tarefa nova com os valores do formulário e fecha o modal
+   * O id é o maior que existe mais 1; na Fase 10, quem cria o id é a API
    */
-  function handleDelete(id: number) {
-    setTasks(tasks.filter((task) => task.id !== id))
+  function handleCreate(values: TaskFormValues) {
+    const id = Math.max(0, ...tasks.map((task) => task.id)) + 1
+    setTasks([...tasks, { id, ...values, completed: false }])
+    closeModal()
+  }
+
+  /**
+   * Salva as alterações da tarefa selecionada e fecha o modal
+   * O spread dos valores por cima da tarefa troca só título, descrição e data
+   */
+  function handleUpdate(values: TaskFormValues) {
+    setTasks(tasks.map((task) => task.id === selectedId ? { ...task, ...values } : task))
+    closeModal()
+  }
+
+  /**
+   * Apaga a tarefa selecionada e fecha o modal
+   * Cria um array novo com todas as tarefas, menos a selecionada
+   */
+  function handleDelete() {
+    setTasks(tasks.filter((task) => task.id !== selectedId))
+    closeModal()
   }
 
   return (
@@ -199,7 +248,7 @@ function TasksPage() {
           </p>
         </div>
         {/* No celular só o + aparece; o texto fica escondido na tela, mas o leitor de tela ainda lê */}
-        <Button variant="primary" size="large" className={styles.newButton}>
+        <Button variant="primary" size="large" className={styles.newButton} onClick={() => setModal('new')}>
           <span aria-hidden="true">+</span>
           <span className={styles.newButtonText}> Nova tarefa</span>
         </Button>
@@ -238,7 +287,7 @@ function TasksPage() {
           <h2 className={styles.emptyTitle}>{emptyMessage.title}</h2>
           <p className={styles.emptyText}>{emptyMessage.text}</p>
           {/* O botão só aparece quando ainda não existe nenhuma tarefa */}
-          {tasks.length === 0 && <Button variant="primary" size="large">Criar primeira tarefa</Button>}
+          {tasks.length === 0 && <Button variant="primary" size="large" onClick={() => setModal('new')}>Criar primeira tarefa</Button>}
         </div>
       ) : (
         <div className={styles.groups}>
@@ -260,11 +309,11 @@ function TasksPage() {
                       <time className={`${styles.date} ${styles.lateText}`} dateTime={task.dueDate}>{formatDate(task.dueDate)}</time>
                     )}
                     {/* Os botões de ícone levam o nome da tarefa no aria-label para o leitor de tela saber qual é */}
-                    <button type="button" className={styles.iconButton} aria-label={`Editar ${task.title}`}>
+                    <button type="button" className={styles.iconButton} aria-label={`Editar ${task.title}`} onClick={() => openTaskModal('edit', task.id)}>
                       <EditIcon />
                     </button>
-                    {/* No celular a lixeira some; a exclusão vai ficar dentro do modal de editar */}
-                    <button type="button" className={`${styles.iconButton} ${styles.deleteButton}`} aria-label={`Excluir ${task.title}`} onClick={() => handleDelete(task.id)}>
+                    {/* No celular a lixeira some; a exclusão fica dentro do modal de editar */}
+                    <button type="button" className={`${styles.iconButton} ${styles.deleteButton}`} aria-label={`Excluir ${task.title}`} onClick={() => openTaskModal('delete', task.id)}>
                       <TrashIcon />
                     </button>
                   </li>
@@ -274,6 +323,16 @@ function TasksPage() {
           ))}
         </div>
       )}
+      <Modal open={modal === 'new'} title="Nova tarefa" onClose={closeModal}>
+        <TaskForm submitLabel="Salvar tarefa" onSubmit={handleCreate} onCancel={closeModal} />
+      </Modal>
+      <Modal open={modal === 'edit'} title="Editar tarefa" onClose={closeModal}>
+        {/* A tarefa entra inteira como valores iniciais; o formulário só usa título, descrição e data */}
+        {selectedTask && <TaskForm initialValues={selectedTask} submitLabel="Salvar alterações" onSubmit={handleUpdate} onCancel={closeModal} onDelete={() => setModal('delete')} />}
+      </Modal>
+      <Modal open={modal === 'delete'} title="Apagar tarefa?" onClose={closeModal}>
+        {selectedTask && <DeleteConfirm message={`"${selectedTask.title}" será apagada. Essa ação não pode ser desfeita.`} onConfirm={handleDelete} onCancel={closeModal} />}
+      </Modal>
     </div>
   )
 }
