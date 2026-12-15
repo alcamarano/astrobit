@@ -1,0 +1,79 @@
+/* Campos em cima e botões embaixo, com o mesmo espaço do resto do modal */
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* O fieldset vem com borda, margem e espaço do navegador; aqui tudo isso sai */
+.days {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+/* Mesmo visual do label do Field */
+.legend {
+    padding: 0;
+    margin-bottom: 6px;
+    color: var(--color-text);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+}
+
+/* flex: 1 faz os sete botões dividirem a largura toda */
+.dayList {
+    display: flex;
+    gap: 8px;
+}
+
+.dayList > * {
+    flex: 1;
+}
+
+/* Mesmo visual da dica do Field */
+.hint {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
+}
+
+/* "Excluir hábito": botão com cara de link, em vermelho, alinhado à esquerda */
+.delete {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    color: var(--color-danger);
+    font-family: var(--font-body);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Botões alinhados à direita */
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* Celular: os dois botões dividem a largura toda */
+@media (max-width: 560px) {
+    .actions > * {
+        flex: 1;
+    }
+}

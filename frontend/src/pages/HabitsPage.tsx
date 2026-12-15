@@ -6,6 +6,10 @@ import FireIcon from '../components/FireIcon'
 import ChevronLeftIcon from '../components/ChevronLeftIcon'
 import ChevronRightIcon from '../components/ChevronRightIcon'
 import CalendarIcon from '../components/CalendarIcon'
+import Modal from '../components/Modal'
+import HabitForm from '../components/HabitForm'
+import DeleteConfirm from '../components/DeleteConfirm'
+import type { HabitFormValues } from '../components/HabitForm'
 import styles from '../styles/HabitsPage.module.css'
 
 // Letras dos dias, de segunda a domingo
@@ -18,31 +22,34 @@ const dayNames = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
 const monthNames = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
 // Dados falsos até a Fase 10, quando os hábitos e cada semana vêm da API
-// Cada dia da semana do hábito: 'done' (feito), 'missed' (não feito) ou 'rest' (folga)
+// days: dias programados, de 0 (segunda) a 6 (domingo)
+// week: cada dia da semana atual, 'done' (feito), 'missed' (não feito) ou 'rest' (folga)
 const initialHabits = [
-  { id: 1, name: 'Beber água', week: ['done', 'done', 'done', 'done', 'done', 'done', 'done'], streak: 7 },
-  { id: 2, name: 'Ler 20 min', week: ['missed', 'done', 'done', 'missed', 'done', 'done', 'missed'], streak: 2 },
-  { id: 3, name: 'Treinar', week: ['done', 'rest', 'done', 'done', 'rest', 'done', 'rest'], streak: 4 },
-  { id: 4, name: 'Meditar 10 min', week: ['done', 'done', 'done', 'done', 'done', 'rest', 'rest'], streak: 5 },
+  { id: 1, name: 'Beber água', description: '', days: [0, 1, 2, 3, 4, 5, 6], week: ['done', 'done', 'done', 'done', 'done', 'done', 'done'], streak: 7 },
+  { id: 2, name: 'Ler 20 min', description: '', days: [0, 1, 2, 3, 4, 5, 6], week: ['missed', 'done', 'done', 'missed', 'done', 'done', 'missed'], streak: 2 },
+  { id: 3, name: 'Treinar', description: 'Academia depois do trabalho.', days: [0, 2, 3, 5], week: ['done', 'rest', 'done', 'done', 'rest', 'done', 'rest'], streak: 4 },
+  { id: 4, name: 'Meditar 10 min', description: '', days: [0, 1, 2, 3, 4], week: ['done', 'done', 'done', 'done', 'done', 'rest', 'rest'], streak: 5 },
 ]
+
+// Qual modal está aberto: criar, editar ou apagar; null quando nenhum
+type HabitModal = 'new' | 'edit' | 'delete' | null
 
 /**
  * Texto dos dias programados, como "Todos os dias", "Seg a Sex" ou "Seg, Qua, Qui e Sáb"
- * Os dias programados são os que não estão de folga na semana
  */
-function getDaysText(week: string[]) {
-  // O _ é o nome do dia, que não é usado: só a posição importa para olhar o mesmo dia na semana
-  const days = dayNames.filter((_, index) => week[index] !== 'rest')
+function getDaysText(days: number[]) {
+  // O _ é o nome do dia, que não é usado: só a posição importa para saber se o dia está na lista
+  const names = dayNames.filter((_, index) => days.includes(index))
 
-  if (days.length === 7) { return 'Todos os dias' }
+  if (names.length === 7) { return 'Todos os dias' }
 
   // join junta a lista num texto só, para comparar a lista inteira de uma vez
-  if (days.join() === 'Seg,Ter,Qua,Qui,Sex') { return 'Seg a Sex' }
+  if (names.join() === 'Seg,Ter,Qua,Qui,Sex') { return 'Seg a Sex' }
 
-  if (days.length === 1) { return days[0] }
+  if (names.length === 1) { return names[0] }
 
   // Todos menos o último separados por vírgula, e o último depois do "e"
-  return `${days.slice(0, -1).join(', ')} e ${days[days.length - 1]}`
+  return `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`
 }
 
 /**
@@ -71,6 +78,12 @@ function HabitsPage() {
   const [habits, setHabits] = useState(initialHabits)
   // Semanas andadas a partir da atual: 0 é esta, -1 a anterior, e assim por diante
   const [weekOffset, setWeekOffset] = useState(0)
+  const [modal, setModal] = useState<HabitModal>(null)
+  // Hábito que está sendo editado ou apagado; guarda só o id
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+
+  // O hábito completo é buscado pelo id, então sempre está com os dados mais recentes
+  const selectedHabit = habits.find((habit) => habit.id === selectedId)
 
   // getDay começa no domingo (0); a conta faz a segunda virar 0 e o domingo virar 6
   const todayIndex = (new Date().getDay() + 6) % 7
@@ -84,6 +97,22 @@ function HabitsPage() {
   const scheduledCount = habits.filter((habit) => habit.week[todayIndex] !== 'rest').length
   const doneCount = habits.filter((habit) => habit.week[todayIndex] === 'done').length
   const restCount = habits.length - scheduledCount
+
+  /**
+   * Fecha qualquer modal aberto
+   */
+  function closeModal() {
+    setModal(null)
+  }
+
+  /**
+   * Abre o modal de editar ou de apagar para um hábito
+   * Guarda o id primeiro, para o modal saber de qual hábito se trata
+   */
+  function openHabitModal(type: 'edit' | 'delete', id: number) {
+    setSelectedId(id)
+    setModal(type)
+  }
 
   /**
    * Marca ou desmarca um dia de um hábito
@@ -102,6 +131,45 @@ function HabitsPage() {
     }))
   }
 
+  /**
+   * Cria um hábito novo com os valores do formulário e fecha o modal
+   * A semana começa sem nada marcado: os dias escolhidos ficam por marcar e os outros de folga
+   * O id é o maior que existe mais 1; na Fase 10, quem cria o id é a API
+   */
+  function handleCreate(values: HabitFormValues) {
+    const id = Math.max(0, ...habits.map((habit) => habit.id)) + 1
+    const week = weekDays.map((_, index) => values.days.includes(index) ? 'missed' : 'rest')
+    setHabits([...habits, { id, ...values, week, streak: 0 }])
+    closeModal()
+  }
+
+  /**
+   * Salva as alterações do hábito selecionado e fecha o modal
+   * Na semana, o dia que saiu da programação vira folga e o que entrou fica por marcar
+   */
+  function handleUpdate(values: HabitFormValues) {
+    setHabits(habits.map((habit) => {
+      if (habit.id !== selectedId) { return habit }
+
+      const week = habit.week.map((day, index) => {
+        if (!values.days.includes(index)) { return 'rest' }
+
+        return day === 'rest' ? 'missed' : day
+      })
+
+      return { ...habit, ...values, week }
+    }))
+    closeModal()
+  }
+
+  /**
+   * Apaga o hábito selecionado e fecha o modal
+   */
+  function handleDelete() {
+    setHabits(habits.filter((habit) => habit.id !== selectedId))
+    closeModal()
+  }
+
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
@@ -114,7 +182,7 @@ function HabitsPage() {
           </p>
         </div>
         {/* No celular só o + aparece; o texto fica escondido na tela, mas o leitor de tela ainda lê */}
-        <Button variant="primary" size="large" className={styles.newButton}>
+        <Button variant="primary" size="large" className={styles.newButton} onClick={() => setModal('new')}>
           <span aria-hidden="true">+</span>
           <span className={styles.newButtonText}> Novo hábito</span>
         </Button>
@@ -126,7 +194,7 @@ function HabitsPage() {
           </div>
           <h2 className={styles.emptyTitle}>Nenhum hábito ainda</h2>
           <p className={styles.emptyText}>Escolha um hábito pequeno. Cada dia cumprido acende um bit na sua semana.</p>
-          <Button variant="primary" size="large">Criar primeiro hábito</Button>
+          <Button variant="primary" size="large" onClick={() => setModal('new')}>Criar primeiro hábito</Button>
         </div>
       ) : (
         // Fragment: junta as setas e a grade sem criar uma div a mais na página
@@ -153,9 +221,9 @@ function HabitsPage() {
                     <div className={styles.cardInfo}>
                       <h2 className={styles.cardTitle}>{habit.name}</h2>
                       <p className={styles.streak}><FireIcon /> {habit.streak} dias seguidos</p>
-                      <p className={styles.days}>{getDaysText(habit.week)}</p>
+                      <p className={styles.days}>{getDaysText(habit.days)}</p>
                     </div>
-                    <button type="button" className={styles.iconButton} aria-label={`Editar ${habit.name}`}>
+                    <button type="button" className={styles.iconButton} aria-label={`Editar ${habit.name}`} onClick={() => openHabitModal('edit', habit.id)}>
                       <EditIcon />
                     </button>
                   </div>
@@ -184,6 +252,16 @@ function HabitsPage() {
           </div>
         </>
       )}
+      <Modal open={modal === 'new'} title="Novo hábito" onClose={closeModal}>
+        <HabitForm submitLabel="Criar hábito" onSubmit={handleCreate} onCancel={closeModal} />
+      </Modal>
+      <Modal open={modal === 'edit'} title="Editar hábito" onClose={closeModal}>
+        {/* O hábito entra inteiro como valores iniciais; o formulário só usa nome, descrição e dias */}
+        {selectedHabit && <HabitForm initialValues={selectedHabit} submitLabel="Salvar alterações" onSubmit={handleUpdate} onCancel={closeModal} onDelete={() => setModal('delete')} />}
+      </Modal>
+      <Modal open={modal === 'delete'} title="Apagar hábito?" onClose={closeModal}>
+        {selectedHabit && <DeleteConfirm message={`"${selectedHabit.name}" e todo o histórico de dias marcados serão apagados. Essa ação não pode ser desfeita.`} onConfirm={handleDelete} onCancel={closeModal} />}
+      </Modal>
     </div>
   )
 }
