@@ -36,6 +36,13 @@
     outline-offset: 1px;
 }
 
+/* Caixa de várias linhas: altura do Figma e só cresce na vertical, para não sair da largura do formulário */
+.textarea {
+    min-height: 96px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
 /* Dica embaixo do campo, como "Mínimo de 8 caracteres." */
 .hint {
     margin: 0;

@@ -1,0 +1,27 @@
+/* Aviso em cima e botões embaixo, com o mesmo espaço do resto do modal */
+.confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.text {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-sm);
+    line-height: 1.5;
+}
+
+/* Botões alinhados à direita */
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* Celular: os dois botões dividem a largura toda */
+@media (max-width: 560px) {
+    .actions > * {
+        flex: 1;
+    }
+}
