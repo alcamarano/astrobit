@@ -1,0 +1,26 @@
+/* Campos em cima e botões embaixo, com o mesmo espaço do resto do modal */
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Botões alinhados à direita */
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* Celular: os dois botões dividem a largura toda */
+@media (max-width: 560px) {
+    .actions > * {
+        flex: 1;
+    }
+}
