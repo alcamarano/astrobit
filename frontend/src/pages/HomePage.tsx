@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import StatCard from '../components/StatCard'
 import TaskItem from '../components/TaskItem'
 import Bit from '../components/Bit'
+import useAuth from '../contexts/useAuth'
 import styles from '../styles/HomePage.module.css'
 
 /**
@@ -28,9 +29,7 @@ function getToday() {
   return today.charAt(0).toUpperCase() + today.slice(1)
 }
 
-// Dados falsos até a Fase 10, quando o nome, as tarefas e os hábitos vêm da API
-
-const userName = 'Augusto'
+// Dados falsos até a Fase 10, quando as tarefas e os hábitos vêm da API
 
 const initialTasks = [
   { id: 1, title: 'Responder e-mails', completed: true },
@@ -55,6 +54,10 @@ const habits = [
  * Os números do resumo são calculados a partir dos dados, então mudam quando uma tarefa é marcada
  */
 function HomePage() {
+  // Hooks só podem ser chamados dentro da função do componente
+  const { user } = useAuth()
+  // Só o primeiro nome na saudação; o ?. evita erro se ainda não houver ninguém
+  const firstName = user?.name.split(' ')[0]
   const [tasks, setTasks] = useState(initialTasks)
 
   /**
@@ -86,7 +89,7 @@ function HomePage() {
     <div className={styles.page}>
       <section className={styles.greeting}>
         <p className={styles.date}>{getToday()}</p>
-        <h1 className={styles.title}>{getGreeting()}, {userName}</h1>
+        <h1 className={styles.title}>{getGreeting()}, {firstName}</h1>
         {/* Missões do dia: tarefas mais hábitos programados para hoje */}
         <p className={styles.summary}>Você já cumpriu {doneCount + doneHabits} de {tasks.length + todayHabits.length} missões hoje. Continue assim.</p>
       </section>

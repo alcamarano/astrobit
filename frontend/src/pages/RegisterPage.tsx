@@ -4,6 +4,7 @@ import Button from '../components/Button'
 import { Link, useNavigate } from 'react-router'
 import { useState, type SubmitEvent } from 'react'
 import styles from '../styles/AuthPage.module.css'
+import useAuth from '../contexts/useAuth'
 
 /**
  * Tela de cadastro
@@ -20,6 +21,7 @@ function RegisterPage() {
   // Mensagem de erro do formulário; vazia quando não há erro
   const [error, setError] = useState('')
   const navigate = useNavigate()
+  const { login } = useAuth()
 
   /**
    * Chamada ao enviar o formulário
@@ -35,6 +37,8 @@ function RegisterPage() {
     }
 
     setError('')
+    // Cadastro de mentira até a Fase 10: a pessoa já entra logada com o nome que digitou
+    login({ name: name.trim(), email: email.trim().toLowerCase() })
     navigate('/home')
   }
 

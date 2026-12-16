@@ -4,6 +4,7 @@ import Button from '../components/Button'
 import { Link, useNavigate } from 'react-router'
 import { useState, type SubmitEvent } from 'react'
 import styles from '../styles/AuthPage.module.css'
+import useAuth from '../contexts/useAuth'
 
 /**
  * Tela de login
@@ -15,6 +16,7 @@ function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const navigate = useNavigate()
+  const { login } = useAuth()
 
   /**
    * Chamada ao enviar o formulário, pelo botão Entrar ou pelo Enter
@@ -22,6 +24,8 @@ function LoginPage() {
    */
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
+    // Login de mentira até a Fase 10: qualquer e-mail e senha entram
+    login({ name: 'Augusto Camarano', email: email.trim().toLowerCase() })
     navigate('/home')
   }
 

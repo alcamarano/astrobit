@@ -6,6 +6,7 @@ import ProfileForm from '../components/ProfileForm'
 import UserIcon from '../components/UserIcon'
 import LogoutIcon from '../components/LogoutIcon'
 import type { ProfileFormValues } from '../components/ProfileForm'
+import useAuth from '../contexts/useAuth'
 import styles from '../styles/ProfilePage.module.css'
 
 // Meses por extenso, na ordem do ano (o mês 01 é o índice 0)
@@ -44,7 +45,10 @@ function formatMonthYear(date: string) {
  */
 function ProfilePage() {
   const navigate = useNavigate()
-  const [user, setUser] = useState(initialUser)
+  // user: authUser renomeia o user do contexto, porque o nome user já é usado pelo estado da página
+  const { user: authUser, login, logout } = useAuth()
+  // Nome e e-mail vêm de quem entrou; nascimento e "membro desde" seguem falsos até a Fase 10
+  const [user, setUser] = useState({ ...initialUser, ...authUser })
   // Um modal só, então basta saber se está aberto ou não
   const [editing, setEditing] = useState(false)
 
@@ -59,17 +63,19 @@ function ProfilePage() {
   /**
    * Salva os dados editados e fecha o modal
    * O spread mantém o createdAt, que não é editável
+   * O login atualiza o nome e o e-mail no contexto, para a saudação do Início mudar junto
    */
   function handleSave(values: ProfileFormValues) {
     setUser({ ...user, ...values })
+    login({ name: values.name, email: values.email })
     setEditing(false)
   }
 
   /**
    * Sai da conta e volta para a landing
-   * Por enquanto só navega; o login de mentira com AuthContext entra no fim da Fase 9
    */
   function handleLogout() {
+    logout()
     navigate('/')
   }
 
