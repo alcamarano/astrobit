@@ -75,7 +75,7 @@ Quando as telas estiverem prontas, adicione os prints aqui. Exemplo:
 
 ```
 Navegador → Front-end (React, na Vercel)
-             ↓ requisições HTTP com JSON + token JWT
+             ↓  requisições HTTP com JSON + cookie com o token JWT
           Back-end (Spring Boot, no Render)
              ↓ JPA
           Banco de dados (PostgreSQL, no Neon)

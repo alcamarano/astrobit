@@ -252,7 +252,7 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 
 - **Escolha:** o módulo OAuth2 Resource Server do Spring Security, com `JwtEncoder` e `JwtDecoder` (Nimbus) e algoritmo HS256.
 - **Alternativa:** um filtro próprio com uma biblioteca como a jjwt.
-- **Por quê:** é a solução oficial do Spring. Ele lê o cabeçalho `Authorization`, confere assinatura e expiração e responde `401` sozinho, sem código de filtro escrito à mão. O HS256 usa uma chave secreta única para assinar e conferir, o que basta porque a mesma API faz as duas coisas.
+- **Por quê:** é a solução oficial do Spring. Ele confere assinatura e expiração e responde `401` sozinho, sem código de filtro escrito à mão. Por padrão ele lê o cabeçalho `Authorization`; um `BearerTokenResolver` próprio (`CookieTokenResolver`) faz ele ler o cookie. O HS256 usa uma chave secreta única para assinar e conferir, o que basta porque a mesma API faz as duas coisas.
 
 ### Token JWT com validade de 24 horas
 

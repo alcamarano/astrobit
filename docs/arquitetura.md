@@ -6,7 +6,7 @@ Como as partes do AstroBit se organizam e conversam entre si.
 
 ```
 Navegador → Front-end (React)
-              ↓  requisições HTTP com JSON + token JWT
+              ↓  requisições HTTP com JSON + cookie com o token JWT
            Back-end (Spring Boot)
               ↓  JPA
            Banco de dados (PostgreSQL)
