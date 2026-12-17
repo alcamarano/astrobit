@@ -2,7 +2,6 @@ package br.com.astrobit.api.service;
 
 import br.com.astrobit.api.dto.LoginRequest;
 import br.com.astrobit.api.dto.RegisterRequest;
-import br.com.astrobit.api.dto.TokenResponse;
 import br.com.astrobit.api.dto.UserResponse;
 import br.com.astrobit.api.entity.User;
 import br.com.astrobit.api.exception.EmailAlreadyExistsException;
@@ -39,10 +38,11 @@ public class AuthService {
 
     /**
      * Cadastra um usuário com o e-mail em minúsculas e a senha em hash BCrypt
+     * Já devolve o token, para a pessoa entrar logada logo depois do cadastro
      * Lança EmailAlreadyExistsException (409) se o e-mail já existir
      * Lança UnderageUserException (400) se o usuário tiver menos que a idade mínima
      */
-    public UserResponse register(RegisterRequest registerRequest) {
+    public AuthResult register(RegisterRequest registerRequest) {
         String emailLowerCase = registerRequest.email().trim().toLowerCase();
 
         if (userRepository.existsByEmail(emailLowerCase)) {
@@ -65,17 +65,17 @@ public class AuthService {
         // saveAndFlush força o INSERT dentro do try para o erro ser capturado aqui
         try {
             User savedUser = userRepository.saveAndFlush(user);
-            return UserResponse.from(savedUser);
+            return new AuthResult(UserResponse.from(savedUser), jwtService.generateToken(savedUser));
         } catch (DataIntegrityViolationException ex) {
             throw new EmailAlreadyExistsException(EMAIL_ALREADY_EXISTS_MESSAGE);
         }
     }
 
     /**
-     * Confere e-mail e senha e devolve um token JWT
+     * Confere e-mail e senha e devolve a pessoa com o token JWT
      * E-mail inexistente e senha errada lançam a mesma InvalidCredentialsException (401)
      */
-    public TokenResponse login(LoginRequest loginRequest) {
+    public AuthResult login(LoginRequest loginRequest) {
         String emailLowerCase = loginRequest.email().trim().toLowerCase();
 
         User user = userRepository.findByEmail(emailLowerCase).orElseThrow(() -> new InvalidCredentialsException(INVALID_CREDENTIALS_MESSAGE));
@@ -84,6 +84,6 @@ public class AuthService {
             throw new InvalidCredentialsException(INVALID_CREDENTIALS_MESSAGE);
         }
 
-        return new TokenResponse(jwtService.generateToken(user));
+        return new AuthResult(UserResponse.from(user), jwtService.generateToken(user));
     }
 }

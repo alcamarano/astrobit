@@ -1,5 +1,6 @@
 package br.com.astrobit.api.config;
 
+import br.com.astrobit.api.security.CookieTokenResolver;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -11,7 +12,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Configuração de segurança da API
- * Define as rotas públicas e protegidas e como o token JWT é validado
+ * Define as rotas públicas e protegidas e como o token JWT é lido e validado
  */
 @Configuration
 public class SecurityConfig {
@@ -19,11 +20,13 @@ public class SecurityConfig {
     /**
      * Regras aplicadas a todas as requisições
      * As rotas são avaliadas de cima para baixo e vale a primeira que combinar
+     * O CookieTokenResolver chega pelo parâmetro, porque é um @Component
      */
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, CookieTokenResolver cookieTokenResolver) throws Exception {
         return http
-                // CSRF desligado: a autenticação vai no cabeçalho, não em cookies
+                // CSRF desligado: o cookie é SameSite Lax, então o navegador não o envia
+                // em requisições POST, PUT, PATCH ou DELETE disparadas por outros sites
                 .csrf(csrf -> csrf.disable())
                 // Stateless: o servidor não guarda sessão, cada requisição se identifica pelo token
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -35,8 +38,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         // Qualquer outra rota exige token válido, por isso fica por último
                         .anyRequest().authenticated())
-                // Valida o token do cabeçalho Authorization usando o JwtDecoder do JwtConfig
-                .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
+                // Lê o token do cookie e valida com o JwtDecoder do JwtConfig
+                .oauth2ResourceServer(oauth -> oauth
+                        .bearerTokenResolver(cookieTokenResolver)
+                        .jwt(Customizer.withDefaults()))
                 .build();
     }
 
