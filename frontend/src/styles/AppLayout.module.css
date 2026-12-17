@@ -19,7 +19,7 @@
     gap: 4px;
 }
 
-/* Link do menu, usado na barra superior e na barra de abas */
+/* Link do menu da barra superior */
 .link {
     padding: 8px 14px;
     border-radius: var(--radius-sm);
@@ -48,6 +48,25 @@
     display: none;
 }
 
+/* Aba do celular: ícone em cima e nome embaixo; flex: 1 faz as quatro dividirem a largura */
+.tab {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-micro);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Aba atual: ícone e nome roxos; o ícone usa currentColor, então muda junto com o texto */
+.tabActive {
+    color: var(--color-primary);
+}
+
 /* Até 768px: o menu de cima some e a barra de abas aparece fixa embaixo */
 @media (max-width: 768px) {
     .nav,
@@ -55,20 +74,20 @@
         display: none;
     }
 
+    /* 20px embaixo deixam espaço para a barrinha de gestos do celular */
     .tabBar {
         display: flex;
-        justify-content: space-around;
         position: fixed;
         bottom: 0;
         left: 0;
         right: 0;
-        padding: 8px;
+        padding: 8px 8px 20px;
         background-color: var(--color-surface);
         border-top: 1px solid var(--color-border);
     }
 
-    /* Espaço no fim da página para a barra de abas não cobrir o conteúdo */
+    /* Espaço no fim da página com a altura da barra de abas, para ela não cobrir o conteúdo */
     .main {
-        padding-bottom: 72px;
+        padding-bottom: 84px;
     }
 }

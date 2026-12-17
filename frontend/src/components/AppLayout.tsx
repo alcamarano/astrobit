@@ -1,6 +1,10 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import Logo from './Logo'
 import Button from './Button'
+import HomeIcon from './HomeIcon'
+import ListIcon from './ListIcon'
+import CalendarIcon from './CalendarIcon'
+import UserIcon from './UserIcon'
 import useAuth from '../contexts/useAuth'
 import styles from '../styles/AppLayout.module.css'
 
@@ -15,6 +19,9 @@ function AppLayout() {
 
   // O NavLink chama essa função com isActive; a tela atual ganha a classe de destaque
   const linkClass = ({ isActive }: { isActive: boolean }) => isActive ? `${styles.link} ${styles.active}` : styles.link
+
+  // As abas do celular têm destaque próprio: a ativa fica roxa, sem fundo
+  const tabClass = ({ isActive }: { isActive: boolean }) => isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab
 
   /**
    * Sai da conta e volta para a landing
@@ -47,10 +54,10 @@ function AppLayout() {
       </main>
       {/* Barra de abas do celular; fica escondida no desktop pelo CSS */}
       <nav className={styles.tabBar} aria-label="Abas">
-        <NavLink to="/home" className={linkClass}>Início</NavLink>
-        <NavLink to="/tasks" className={linkClass}>Tarefas</NavLink>
-        <NavLink to="/habits" className={linkClass}>Hábitos</NavLink>
-        <NavLink to="/profile" className={linkClass}>Perfil</NavLink>
+        <NavLink to="/home" className={tabClass}><HomeIcon />Início</NavLink>
+        <NavLink to="/tasks" className={tabClass}><ListIcon size={22} />Tarefas</NavLink>
+        <NavLink to="/habits" className={tabClass}><CalendarIcon size={22} />Hábitos</NavLink>
+        <NavLink to="/profile" className={tabClass}><UserIcon size={22} />Perfil</NavLink>
       </nav>
     </>
   )
