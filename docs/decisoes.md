@@ -15,6 +15,7 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 | Front-end | [Vite + React Router em vez de Next.js](#vite--react-router-em-vez-de-nextjs) |
 | Front-end | [Variáveis CSS em vez de Tailwind](#variáveis-css-em-vez-de-tailwind) |
 | Front-end | [Modais para criar e editar](#modais-para-criar-e-editar) |
+| Front-end | [Modais com a tag nativa `<dialog>`](#modais-com-a-tag-nativa-dialog) |
 | Front-end | [Criação do projeto com Vite](#criação-do-projeto-com-vite) |
 | Front-end | [Pastas organizadas por papel](#pastas-organizadas-por-papel) |
 | Front-end | [Variáveis CSS com os nomes do Figma](#variáveis-css-com-os-nomes-do-figma) |
@@ -32,6 +33,7 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 | Back-end | [Sequência calculada na hora](#sequência-calculada-na-hora) |
 | Segurança | [Variáveis de ambiente para configurações sensíveis](#variáveis-de-ambiente-para-configurações-sensíveis) |
 | Segurança | [JWT para autenticação](#jwt-para-autenticação) |
+| Segurança | [Token em cookie httpOnly](#token-em-cookie-httponly) |
 | Segurança | [BCrypt para senhas](#bcrypt-para-senhas) |
 | Segurança | [Senha entre 8 e 72 caracteres](#senha-entre-8-e-72-caracteres) |
 | Segurança | [OAuth2 Resource Server para validar o token](#oauth2-resource-server-para-validar-o-token) |
@@ -112,6 +114,13 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 
 - **Escolha:** toda criação e edição acontece em modal (gaveta inferior no celular).
 - **Por quê:** a pessoa não sai da tela em que está, e o padrão fica igual em todo o app.
+
+### Modais com a tag nativa `<dialog>`
+
+- **Escolha:** o componente `Modal` usa a tag `<dialog>` do HTML, aberta com `showModal()`. O navegador fecha com Esc, prende o foco do teclado dentro do modal e desenha o fundo escurecido (`::backdrop`). No celular, o mesmo componente vira uma gaveta só com CSS.
+- **Alternativas:** uma biblioteca como react-modal ou Radix Dialog; ou montar o modal com `div` e `position: fixed`, escrevendo à mão o Esc e o foco.
+- **Por quê:** o comportamento de acessibilidade já vem pronto no navegador, sem dependência nova. Com `div`, seria preciso programar o foco preso, o Esc e esconder o resto da página do leitor de tela.
+- **Cuidado:** o React controla quando o modal abre e fecha, e o `<dialog>` só avisa o `onClose` quando quem fechou foi o navegador (no Esc). Sem isso, a troca de um modal para outro (editar → apagar) fecharia os dois.
 
 ### Criação do projeto com Vite
 
@@ -217,9 +226,17 @@ Registro das principais escolhas do AstroBit: **o que foi decidido, quais eram a
 
 ### JWT para autenticação
 
-- **Escolha:** o login devolve um token JWT, enviado no cabeçalho `Authorization: Bearer`.
+- **Escolha:** o login devolve um token JWT, que o servidor confere a cada requisição, sem guardar sessão.
 - **Alternativa:** sessão no servidor com cookie.
-- **Por quê:** front-end e back-end ficam em domínios diferentes (Vercel e Render), e o JWT funciona bem nesse cenário sem guardar sessão no servidor (stateless).
+- **Por quê:** o JWT funciona sem guardar sessão no servidor (stateless), o que simplifica a API.
+- **Como o token viaja:** até a fase do front-end, no cabeçalho `Authorization: Bearer`. Na integração com o front, ele passa para um cookie httpOnly (ver a decisão abaixo).
+
+### Token em cookie httpOnly
+
+- **Escolha:** o login devolve o JWT dentro de um cookie `HttpOnly`, `Secure` e `SameSite`. O navegador envia o cookie sozinho em toda requisição, e a API lê o token do cookie. O logout é uma rota que apaga o cookie.
+- **Alternativa:** guardar o token no `localStorage` e enviá-lo no cabeçalho `Authorization`.
+- **Por quê:** o app terá usuários reais, e o token é a chave da conta. No `localStorage`, qualquer script na página consegue ler o token, e um ataque XSS o roubaria. No cookie httpOnly, o JavaScript não tem acesso a ele.
+- **Cuidado:** front (Vercel) e API (Render) ficam em domínios diferentes, e navegadores como o Safari bloqueiam cookies entre sites. Por isso a Vercel repassa as chamadas de `/api` para o Render, e o navegador enxerga um site só. Isso também dispensa o CORS.
 
 ### BCrypt para senhas
 

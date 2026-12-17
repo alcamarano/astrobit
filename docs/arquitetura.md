@@ -94,17 +94,31 @@ index.html  →  <div id="root">
 
 ### Rotas
 
-As rotas usam o **React Router**. O `BrowserRouter` fica no `main.tsx`, e cada tela vira um `Route` no `App`.
+As rotas usam o **React Router**. O `BrowserRouter` e o `AuthProvider` ficam no `main.tsx`, em volta do `App`, e cada tela vira um `Route` no `App`.
 
 ```
 App
   ├─ Landing, Login e Cadastro   → telas públicas, com cabeçalho próprio
-  ├─ AppLayout                   → cabeçalho e menu das telas internas
-  │    └─ <Outlet />             → Início, Tarefas, Hábitos ou Perfil
+  ├─ ProtectedRoute              → sem ninguém logado, manda para o login
+  │    └─ AppLayout              → cabeçalho e menu das telas internas
+  │         └─ <Outlet />        → Início, Tarefas, Hábitos ou Perfil
   └─ path="*"                    → página 404
 ```
 
-O `AppLayout` desenha o menu uma vez só, e o `<Outlet />` troca apenas o conteúdo do meio. No desktop o menu fica na barra superior; no celular, numa barra de abas fixa embaixo.
+O `ProtectedRoute` funciona como um porteiro: sem ninguém logado, ele redireciona para `/login`; com alguém logado, mostra a rota de dentro. O `AppLayout` desenha o menu uma vez só, e o `<Outlet />` troca apenas o conteúdo do meio. No desktop o menu fica na barra superior; no celular, numa barra de abas fixa embaixo.
+
+### Login no front-end
+
+Quem está logado fica no **`AuthContext`**, que qualquer tela lê com o hook `useAuth()`, sem passar props de componente em componente.
+
+```
+contexts/
+  AuthContext.ts    → o contexto e os tipos
+  AuthProvider.tsx  → guarda a pessoa logada e as funções login e logout
+  useAuth.ts        → atalho para as telas lerem o contexto
+```
+
+O contexto guarda só o que as telas mostram (nome e e-mail), **nunca o token**. O token vai num cookie httpOnly, que o navegador envia sozinho em cada requisição e que o JavaScript não consegue ler (ver [Token em cookie httpOnly](./decisoes.md#token-em-cookie-httponly)). Ao abrir o app, o front pergunta à API quem está logado.
 
 ### Pastas
 
