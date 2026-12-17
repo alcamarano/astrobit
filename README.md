@@ -107,7 +107,7 @@ astrobit/
 - [x] Back-end: tarefas
 - [x] Back-end: usuários, login e JWT
 - [x] Back-end: hábitos com dias programados
-- [ ] Front-end: telas e navegação
+- [x] Front-end: telas e navegação
 - [ ] Integração front-end e back-end
 - [ ] Tema claro e escuro
 - [ ] Publicação
